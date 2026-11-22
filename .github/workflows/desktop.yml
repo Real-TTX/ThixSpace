@@ -10,8 +10,8 @@ name: desktop
 #   Windows : ThixSpaceSetup.exe (the program is its own setup: install, update, uninstall)
 #   macOS   : ThixSpace-macOS-<arm64|x64>.dmg (first installation) and .zip (update of installed versions)
 #   every build      : workflow artifact "ThixSpace-<version>" (all packages + update manifest)
-#   main (push)      : rolling release "release-channel" (OTA feed of release builds) + versioned release "v<version>"
-#   dev  (push)      : rolling pre-release "nightly-channel" (OTA feed of nightly builds)
+#   main (push or manual run) : rolling release "release-channel" (OTA feed of release builds) + versioned release "v<version>"
+#   dev  (push or manual run) : rolling pre-release "nightly-channel" (OTA feed of nightly builds)
 # The server is MatCloud (its own repository); src/ThixSpace.Core/MatCloud is the copy of its contract.
 
 on:
@@ -253,7 +253,7 @@ jobs:
       # One rolling release per channel; each build replaces its files. The packages go up BEFORE the manifest,
       # so an installation never reads a manifest whose package is not there yet.
       - name: Publish to the update channel
-        if: github.event_name == 'push' && needs.version.outputs.channel != 'local'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.version.outputs.channel != 'local'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -274,7 +274,7 @@ jobs:
           echo "Published $version to $tag"
 
       - name: Versioned release
-        if: github.event_name == 'push' && needs.version.outputs.channel == 'release'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.version.outputs.channel == 'release'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
