@@ -67,6 +67,9 @@ public sealed class MapPage : UserControl
     private ScanNode? _selected;
     private TreeComparison? _comparison;
     private int _loadVersion;
+    private int _treeVersion;
+    private (TreeComparison? Comparison, int Version, List<ChangeEntry> Entries)? _changeCache;
+    private (ScanNode? Root, int Version, List<CategoryTotal> Totals)? _totalsCache;
     private bool _isFilling;
     private bool _searchPosted;
 
@@ -461,6 +464,7 @@ public sealed class MapPage : UserControl
         {
             if (id == _analysis?.Id)
             {
+                _treeVersion++;
                 _map.Invalidate(relayout: true);
                 RefreshLists();
                 RefreshStats();
@@ -622,6 +626,7 @@ public sealed class MapPage : UserControl
         }
 
         _root = tree;
+        _treeVersion++;
         _selected = null;
         _expanded.Clear();
         _expanded.Add(tree);
@@ -810,7 +815,13 @@ public sealed class MapPage : UserControl
         if (_comparison is { } comparison)
         {
             var minimum = Math.Max(1024 * 1024, _root.Size / 2000);
-            var entries = comparison.TopChanges(_root, 200, minimum);
+            if (_changeCache is not { } cached || cached.Comparison != comparison || cached.Version != _treeVersion)
+            {
+                cached = (comparison, _treeVersion, comparison.TopChanges(_root, 200, minimum));
+                _changeCache = cached;
+            }
+
+            var entries = cached.Entries;
             _changes.EmptyText = $"Seit {Ui.FormatDateTime(comparison.Previous.StartedAt)} hat sich nichts Nennenswertes verändert.";
             _changes.SetRows(entries.Select(entry => new NodeRow
             {
@@ -844,7 +855,14 @@ public sealed class MapPage : UserControl
             return;
         }
 
-        var totals = TreeTools.Totals(_map.Root ?? _root);
+        var totalsRoot = _map.Root ?? _root;
+        if (_totalsCache is not { } cachedTotals || cachedTotals.Root != totalsRoot || cachedTotals.Version != _treeVersion)
+        {
+            cachedTotals = (totalsRoot, _treeVersion, TreeTools.Totals(totalsRoot));
+            _totalsCache = cachedTotals;
+        }
+
+        var totals = cachedTotals.Totals;
         var whole = Math.Max(1, totals.Sum(total => total.Bytes));
         var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
         foreach (var total in totals)

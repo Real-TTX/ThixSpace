@@ -324,12 +324,13 @@ public static class SourceService
         }
         else
         {
-            path = NormalizePath(input.Path);
-            if (NetworkShares.Parse(path) is not null)
+            // a share typed as a local folder (checked before the path is made full: on macOS "\\nas\x" is a name in the current folder)
+            if (NetworkShares.Parse(input.Path) is not null)
             {
                 throw new BusinessException("Das ist eine Netzwerkfreigabe: bitte die Art „Netzwerkfreigabe (SMB)“ wählen.", nameof(SourceInput.Kind));
             }
 
+            path = NormalizePath(input.Path);
             var ownLocal = existing is null || existing.Kind != SourceKind.Local || CanScanHere(existing);
             if (ownLocal && !Directory.Exists(path))
             {
