@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ThixSpace.Core/ThixSpace.Core.csproj" />
+    <Project Path="src/ThixSpace/ThixSpace.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ThixSpace.Tests/ThixSpace.Tests.csproj" />
+  </Folder>
+</Solution>

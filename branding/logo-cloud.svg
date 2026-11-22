@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    The cloud tile of ThixSpace (home screen, 48 px and larger): the treemap of the app icon with a cloud badge bottom right,
+    so the web app and the desktop app are told apart on a home screen. Maskable: everything important sits inside
+    the safe zone (centre circle of 80 %).
+  -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#3DD9BE"/>
+      <stop offset="1" stop-color="#0E8074"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" fill="url(#tile)"/>
+  <rect x="62" y="58" width="66" height="128" rx="13" fill="#FFFFFF"/>
+  <rect x="136" y="58" width="58" height="70" rx="11" fill="#FFFFFF" fill-opacity="0.78"/>
+  <rect x="136" y="136" width="22" height="50" rx="7" fill="#FFC857"/>
+  <path d="M150 204h44a22 22 0 0 0 2-43.9 30 30 0 0 0-57.6 6.6A19 19 0 0 0 150 204z" fill="#0B5E55" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+</svg>
