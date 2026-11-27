@@ -80,6 +80,8 @@ Passwort). Über den ThixLauncher installiert, ist ThixSpace gleich angemeldet.
 
 Jede installierte Version prüft beim Start und alle 6 Stunden ihren eigenen Kanal (abschaltbar); mit „Updates automatisch
 installieren“ (Full-Auto-Update, bei neuen Installationen an) wird ohne Rückfrage aktualisiert und neu gestartet.
+Nach dem Update startet ThixSpace wieder: mit seinem Fenster, wenn das Update dort mit „Update installieren“ angestoßen wurde
+oder das Fenster offen war, sonst still im Tray bzw. in der Menüleiste.
 
 ## Für Administratoren
 

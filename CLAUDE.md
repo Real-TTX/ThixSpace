@@ -62,7 +62,8 @@ src/ThixSpace.Core     (no UI) models, business layer (static classes), infrastr
                        (sign-in in the browser / password / ThixLauncher handoff; loop push -> pull -> long poll), SpaceSyncItems (collections
                        "sources" and "analyses" as JSON; analysis tree Brotli+Base64 pruned until it fits SyncContract.MaxDataLength),
                        SampleSpace (sample data, temp folders only), SettingsService, AccessPolicy, AutostartService, InstallService,
-                       InstallerOptions, UpdateService, MacAppBundle
+                       InstallerOptions, UpdateService (the restart after an update says "--tray"; asked for in the window or with the
+                       window open, a marker "show-window-after-update" in the update folder brings the window back once), MacAppBundle
   Infrastructure/      DiskScanner (FileSystemEnumerable, parallel first levels, no links/junctions, online-only files count 0, skipped folders),
                        TreeCodec (binary + Brotli), SpaceStore (SQLite space.db: Source, Analysis, AnalysisTree; tombstones for the cloud),
                        SettingsStore, TokenStore (DPAPI / Keychain), CloudClient, AppPaths, AppInfo, AppClock, Log, ProblemReports
