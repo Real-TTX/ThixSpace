@@ -35,7 +35,7 @@ autostart, tray, self test, snapshots, CI) comes from ThixClip.
   comparison, treemap, token store, COM shortcut, every window. CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixSpace.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again
   with `node ../MatCloud/tools/contract-copy.js src/ThixSpace.Core`; `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds it.
-- **MatDesktop** (`src/ThixSpace/MatDesktop/`) is a COPY from MatDesign (0.2.0): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
+- **MatDesktop** (`src/ThixSpace/MatDesktop/`) is a COPY from MatDesign (0.4.0): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixSpace/Assets`.
 - `THIXSPACE_DATA_DIR=<folder>` runs an own instance with its own data. Windows screenshots of the real window need a real screen
   (a disconnected RDP session has 640x480; the map keeps a minimum height of 280 px).
@@ -49,7 +49,8 @@ src/ThixSpace.Core     (no UI) models, business layer (static classes), infrastr
   Models/              ScanSource (Local | Smb, DeviceName of a local source, HasPassword), Analysis (numbers of one scan), ScanNode (the tree:
                        Folder | File | Rest = sum of small things; Size, FileCount, FolderCount, children largest first, FullPath, RelativeKey),
                        FileCategories (kinds by extension + the DATA palette of the map, light/dark, and the diverging change colours),
-                       AppSettings (+ CloudSettings), BusinessException
+                       AppSettings (+ CloudSettings; the main window WindowX / WindowY / WindowWidth / WindowHeight / WindowMode – MatDesktop's
+                       MatWindowPlacement, only SettingsService.Remember writes it), BusinessException
   Business/            SourceService (CRUD + every check: name, path exists here, share address, duplicates, policy DisableShares; a local
                        source scans only on its computer; share passwords protected via TokenStore, never synced; OfferDrivesOnce at first start),
                        ScanService (one scan at a time: connect share -> DiskScanner -> AnalysisService.Add; progress, cancel; volume size/free),
@@ -71,7 +72,9 @@ src/ThixSpace.Core     (no UI) models, business layer (static classes), infrastr
                        (open, reveal, SHFileOperation recycle bin / NSFileManager trash), WindowActivation, Windows/ShellLink, Mac/ObjC, Mac/MacTrash
 src/ThixSpace          (Avalonia app)
   App / Program        start-up, setup mode, single instance, tray, sync, automatic analyses, notifications (TRAY-04)
-  MainWindow           MatTitleBar (a running analysis in the middle), MatNav: Karte, Quellen, Analysen, Einstellungen; foot: cloud state, version = About
+  MainWindow           starts where it was (MatWindow.RestorePlacement: off the screens connected now centred in its default size, maximised
+                       or full screen again on the screen where it was – else the primary one – with normal bounds that fit; PlacementChanged →
+                       SettingsService.Remember); MatTitleBar (a running analysis in the middle), MatNav: Karte, Quellen, Analysen, Einstellungen; foot: cloud state, version = About
   Pages/               MapPage (toolbar: source, analysis, comparison, search, kind, colouring; numbers as tiles; tabs Ordner | Größte Dateien |
                        Veränderungen | Dateitypen; the map with path and legend; actions Öffnen, Im Explorer zeigen, Pfad kopieren, Hineinzoomen …
                        Löschen; progress card while scanning), SourcesPage + SourceForm (list with toolbar and actions; form with tabs Allgemein |
