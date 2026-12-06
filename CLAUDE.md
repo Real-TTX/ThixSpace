@@ -4,7 +4,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 
 ## What ThixSpace is
 
-Disk usage analysis for **Windows and macOS** (desktop app with a window, tray / menu bar icon), like WinDirStat and Synology's
+Disk usage analysis for **Windows and macOS** (desktop app with a window; a tray / menu bar icon with "Anwendung ins Tray minimieren"), like WinDirStat and Synology's
 storage analyzer: an **interactive map** (squarified treemap) of what fills a drive, a folder or an **SMB share**; files and folders
 open, show in Explorer/Finder and delete right there (local: trash; share: for good). **Sources** and **analyses** are kept; every
 new analysis is compared with an earlier one (what grew, shrank, came, went). **MatCloud** (the cloud of all Thix apps, sibling
@@ -25,7 +25,8 @@ autostart, tray, self test, snapshots, CI) comes from ThixClip.
   against `FakeCloud` (MatCloud's general sync in memory, `SyncTests`) and the **UI rendered headless** (`UiTests`: map/list
   selection, zoom, analyse + delete, the source form, every page light/dark, snapshot, version, tray; `THIXSPACE_SCREENSHOTS=<folder>`
   keeps screenshots). Tests never touch real sources, the Keychain, the registry or LaunchAgents, and the system never opens,
-  shows or trashes a file (`FileSystemActions.ForTests`, `TestData`).
+  shows or trashes a file (`FileSystemActions.ForTests`, `TestData`); a test's main window only hides where closing it would end
+  ThixSpace (`TestWindows.HiddenOnExit`).
 - **Snapshots:** `dotnet run --project src/ThixSpace -- --snapshot docs/images` draws every window headless (light, dark, 1x, natural
   size) from `SampleSpace` (Anna's C: three times, a NAS share, a MacBook of another device) with pinned clock 12.11.2026 14:32,
   version 1.0.0, computer ANNA-PC: `setup-*`, `main-{map,map-changes,sources,source,analyses,settings,cloud,cloud-code,about,folded}`,
@@ -49,8 +50,9 @@ src/ThixSpace.Core     (no UI) models, business layer (static classes), infrastr
   Models/              ScanSource (Local | Smb, DeviceName of a local source, HasPassword), Analysis (numbers of one scan), ScanNode (the tree:
                        Folder | File | Rest = sum of small things; Size, FileCount, FolderCount, children largest first, FullPath, RelativeKey),
                        FileCategories (kinds by extension + the DATA palette of the map, light/dark, and the diverging change colours),
-                       AppSettings (+ CloudSettings; the main window WindowX / WindowY / WindowWidth / WindowHeight / WindowMode – MatDesktop's
-                       MatWindowPlacement, only SettingsService.Remember writes it), BusinessException
+                       AppSettings (+ CloudSettings; MinimizeToTray = "Anwendung ins Tray minimieren", off by default; the main window WindowX /
+                       WindowY / WindowWidth / WindowHeight / WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it),
+                       InstallerConfig (SETUP-08: InstallerSwitch, InstallChoices, SetupRequest), BusinessException
   Business/            SourceService (CRUD + every check: name, path exists here, share address, duplicates, policy DisableShares; a local
                        source scans only on its computer; share passwords protected via TokenStore, never synced; OfferDrivesOnce at first start),
                        ScanService (one scan at a time: connect share -> DiskScanner -> AnalysisService.Add; progress, cancel; volume size/free),
@@ -63,7 +65,9 @@ src/ThixSpace.Core     (no UI) models, business layer (static classes), infrastr
                        (sign-in in the browser / password / ThixLauncher handoff; loop push -> pull -> long poll), SpaceSyncItems (collections
                        "sources" and "analyses" as JSON; analysis tree Brotli+Base64 pruned until it fits SyncContract.MaxDataLength),
                        SampleSpace (sample data, temp folders only), SettingsService, AccessPolicy, AutostartService, InstallService,
-                       InstallerOptions, UpdateService (the restart after an update says "--tray"; asked for in the window or with the
+                       InstallerOptions (installer.json – embedded, and as "installer" in the update manifest –: desktop shortcut, autostart (off),
+                       automatic updates, minimizeToTray (off); --quiet / --update / --configure with --desktop-shortcut / --autostart /
+                       --automatic-updates / --minimize-to-tray =yes|no, a wrong value = exit code 2), UpdateService (the restart after an update says "--tray"; asked for in the window or with the
                        window open, a marker "show-window-after-update" in the update folder brings the window back once), MacAppBundle
   Infrastructure/      DiskScanner (FileSystemEnumerable, parallel first levels, no links/junctions, online-only files count 0, skipped folders),
                        TreeCodec (binary + Brotli), SpaceStore (SQLite space.db: Source, Analysis, AnalysisTree; tombstones for the cloud),
@@ -71,10 +75,17 @@ src/ThixSpace.Core     (no UI) models, business layer (static classes), infrastr
   Platform/            NetworkShares (parse \\server\share / smb://; Windows WNetAddConnection2; macOS mount_smbfs or Finder), FileSystemActions
                        (open, reveal, SHFileOperation recycle bin / NSFileManager trash), WindowActivation, Windows/ShellLink, Mac/ObjC, Mac/MacTrash
 src/ThixSpace          (Avalonia app)
-  App / Program        start-up, setup mode, single instance, tray, sync, automatic analyses, notifications (TRAY-04)
+  App / Program        start-up, setup mode, single instance, tray, sync, automatic analyses, notifications (TRAY-04); MainWindow.ExitRequested
+                       ends it like the tray's "Beenden"; a start in the background (--autostart, --tray) stays hidden only with MinimizeToTray on
+  TrayBehavior         "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray, off by default; Title / Description = the words of the setup and
+                       Einstellungen): on, the tray icon is shown and closing the window only hides it; off, no tray icon (ApplyTrayIcon at start and on
+                       SettingsService.Changed – the TrayIcon object stays, notifications are MatNotification windows) and closing ends ThixSpace.
+                       macOS: ShowInDock = !MinimizeToTray at start, ApplyDock(windowShown) switches the activation policy – in the Dock only while
+                       the window is shown when on, always when off
   MainWindow           starts where it was (MatWindow.RestorePlacement: off the screens connected now centred in its default size, maximised
                        or full screen again on the screen where it was – else the primary one – with normal bounds that fit; PlacementChanged →
-                       SettingsService.Remember); MatTitleBar (a running analysis in the middle), MatNav: Karte, Quellen, Analysen, Einstellungen; foot: cloud state, version = About
+                       SettingsService.Remember); MatTitleBar (a running analysis in the middle), MatNav: Karte, Quellen, Analysen, Einstellungen; foot: cloud state, version = About;
+                       the X, Alt+F4 and the title bar's close go through CloseToTrayOrExit (on: hide, out of the Dock; off: ExitRequested)
   Pages/               MapPage (toolbar: source, analysis, comparison, search, kind, colouring; numbers as tiles; tabs Ordner | Größte Dateien |
                        Veränderungen | Dateitypen; the map with path and legend; actions Öffnen, Im Explorer zeigen, Pfad kopieren, Hineinzoomen …
                        Löschen; progress card while scanning), SourcesPage + SourceForm (list with toolbar and actions; form with tabs Allgemein |
