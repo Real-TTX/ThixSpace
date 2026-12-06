@@ -44,6 +44,8 @@ public partial class SettingsPage : UserControl
                 AutostartService.Disable();
             }
         });
+        TrayRow.Description = TrayBehavior.Description;
+        TraySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true }));
         ThemeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) }));
         ConfirmDeleteSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { ConfirmDelete = ConfirmDeleteSwitch.IsChecked == true }));
         AutoScanChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { AutoScan = (AutoScanInterval)Math.Max(0, AutoScanChoice.SelectedIndex) }));
@@ -87,6 +89,8 @@ public partial class SettingsPage : UserControl
 
             AutostartSwitch.IsChecked = AutostartService.IsEnabled();
             AutostartSwitch.IsEnabled = AutostartService.IsSupported && !locked;
+            TraySwitch.IsChecked = settings.MinimizeToTray;
+            TraySwitch.IsEnabled = !locked;
             ThemeChoice.SelectedIndex = (int)settings.Theme;
             ConfirmDeleteSwitch.IsChecked = settings.ConfirmDelete;
             AutoScanChoice.SelectedIndex = (int)settings.AutoScan;

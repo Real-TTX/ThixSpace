@@ -21,7 +21,7 @@ Speicheranalysator von Synology, im Look der Mat-Familie.
 - **Automatisch analysieren** (täglich, wöchentlich, monatlich) im Hintergrund, mit einer Mitteilung, was sich verändert hat.
 - **MatCloud** (die Cloud der Thix-Apps): Quellen und Analysen sind auf all deinen PCs und Macs gleich – du siehst auch die
   Laufwerke deiner anderen Computer und wie sie wachsen. Ein Laufwerk wird nur auf seinem Computer analysiert, eine Freigabe überall.
-- **Tray / Menüleiste**, **Autostart**, **Setup** (Windows) bzw. **App-Bundle + DMG** (macOS), **OTA-Updates** mit optionalem
+- **Tray / Menüleiste** (mit „Anwendung ins Tray minimieren“), **Autostart**, **Setup** (Windows) bzw. **App-Bundle + DMG** (macOS), **OTA-Updates** mit optionalem
   **Full-Auto-Update**, hell und dunkel.
 
 | Karte (hell) | Karte (dunkel) |
@@ -62,6 +62,11 @@ starten. Installiert pro Benutzer nach `%LocalAppData%\Programs\ThixSpace` (ohne
 „Installierte Apps“, optional Autostart, Desktop-Verknüpfung und automatischen Updates (vorausgewählt). Auch über den
 **ThixLauncher** installierbar (Store der Thix-Apps). Deinstallieren über „Installierte Apps“.
 
+**„Anwendung ins Tray minimieren“** – fragt das Setup wie den Autostart (beides zunächst aus), Einstellungen › Allgemein ändert es.
+An: Schließen versteckt das Fenster nur, ThixSpace läuft im Infobereich bzw. in der Menüleiste weiter (auf dem Mac dann ohne
+Symbol im Dock) und analysiert dort auf Wunsch regelmäßig; der Autostart startet es unsichtbar dort, ganz beenden geht über
+„Beenden“ im Symbol. Aus (Standard): kein Symbol im Infobereich, Schließen beendet ThixSpace, jeder Start öffnet das Fenster.
+
 **macOS** – `ThixSpace-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und ThixSpace in „Programme“ ziehen.
 Die App ist (noch) ad hoc signiert: beim ersten Start Rechtsklick › Öffnen. Für geschützte Ordner (Schreibtisch, Dokumente,
 Downloads, andere Volumes) fragt macOS einmal; mit „Festplattenvollzugriff“ liest ThixSpace alles.
@@ -81,7 +86,7 @@ Passwort). Über den ThixLauncher installiert, ist ThixSpace gleich angemeldet.
 Jede installierte Version prüft beim Start und alle 6 Stunden ihren eigenen Kanal (abschaltbar); mit „Updates automatisch
 installieren“ (Full-Auto-Update, bei neuen Installationen an) wird ohne Rückfrage aktualisiert und neu gestartet.
 Nach dem Update startet ThixSpace wieder: mit seinem Fenster, wenn das Update dort mit „Update installieren“ angestoßen wurde
-oder das Fenster offen war, sonst still im Tray bzw. in der Menüleiste.
+oder das Fenster offen war, sonst still im Tray bzw. in der Menüleiste (nur mit „Anwendung ins Tray minimieren“, sonst mit Fenster).
 
 ## Für Administratoren
 

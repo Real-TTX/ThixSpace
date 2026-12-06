@@ -34,6 +34,13 @@ public sealed record AppSettings
 
     public ThemeChoice Theme { get; init; } = ThemeChoice.System;
 
+    /// <summary>
+    /// "Anwendung ins Tray minimieren" (installer.json, Einstellungen › Allgemein): on, the icon in the tray (macOS: the menu bar, in the Dock
+    /// only while the window is open) and closing the window only hides it; off, no tray icon, closing the window ends ThixSpace and a start
+    /// in the background shows the window. Off by default: ThixSpace is a program you open to look at a disk and close again.
+    /// </summary>
+    public bool MinimizeToTray { get; init; }
+
     /// <summary>How many analyses are kept per source (0 = all); the oldest go first.</summary>
     public int KeepAnalyses { get; init; } = 20;
 
