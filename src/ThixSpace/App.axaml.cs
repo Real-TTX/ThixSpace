@@ -19,6 +19,8 @@ namespace ThixSpace;
 ///  - One instance per user and data folder (MatSingleInstance, DESK-05): a second start opens the window of the first one.
 ///  - "--autostart" (sign-in) and "--tray" (after an update) start hidden in the tray / menu bar; the automatic analyses run there. After an update
 ///    asked for in the window (or with the window open) the window shows again (UpdateService.TakeShowWindowAfterUpdate).
+///  - "Anwendung ins Tray minimieren" (TrayBehavior, off by default): only with it on is there a tray icon and do those starts stay hidden;
+///    off, closing the main window ends ThixSpace like "Beenden".
 /// </summary>
 public partial class App : Application
 {
@@ -118,7 +120,11 @@ public partial class App : Application
         SettingsService.Changed += (_, settings) => Ui.Post(() => ApplyTheme(settings.Theme));
 
         _mainWindow = new MainWindow();
+        _mainWindow.ExitRequested += (_, _) => Dispatcher.UIThread.Post(() => ExitApplication());
         _trayIcon = new TrayIcon(this);
+        // "Anwendung ins Tray minimieren": the icon only while it is on (Einstellungen › Allgemein changes it at once)
+        TrayBehavior.ApplyTrayIcon();
+        SettingsService.Changed += (_, _) => Ui.Post(TrayBehavior.ApplyTrayIcon);
 
         // "ThixSpace beenden" (⌘Q) in the menu of macOS asks the lifetime to shut down, which the main window would only hide:
         // end as "Beenden" of the tray / menu bar does.
@@ -141,7 +147,9 @@ public partial class App : Application
         _ = ConnectFromLauncherAsync();
 
         // After an update asked for in the window (or with the window open) the window comes back, even though the restart says "--tray".
-        var startHidden = (args.Contains(TrayArgument) || args.Contains(AutostartService.StartupArgument)) && !UpdateService.TakeShowWindowAfterUpdate();
+        // Without the tray a start in the background would leave nothing to see: then the window shows.
+        var startHidden = (args.Contains(TrayArgument) || args.Contains(AutostartService.StartupArgument)) && !UpdateService.TakeShowWindowAfterUpdate()
+                          && TrayBehavior.MinimizeToTray;
         if (!startHidden)
         {
             _mainWindow.ShowFromTray();

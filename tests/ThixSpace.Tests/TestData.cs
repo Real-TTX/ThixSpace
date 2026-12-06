@@ -75,3 +75,17 @@ internal sealed class TestData : IDisposable
         }
     }
 }
+
+/// <summary>The main window in a test.</summary>
+internal static class TestWindows
+{
+    /// <summary>
+    /// Closing the window with "Anwendung ins Tray minimieren" off (the default) asks App to end ThixSpace; a test has no App to end, so the
+    /// window only leaves the screen – as closing it always did. No window of an earlier test stays shown and remembers its place into a later one.
+    /// </summary>
+    public static MainWindow HiddenOnExit(this MainWindow window)
+    {
+        window.ExitRequested += (_, _) => window.Hide();
+        return window;
+    }
+}
