@@ -103,7 +103,7 @@ tests/ThixSpace.Tests  SpaceTests, SyncTests, UiTests, PlatformTests; FakeCloud 
 - **UI rules:** toolbar above lists (search, filter, sort), actions below, left-aligned, positive to negative, delete with a gap; tabs
   for areas of one item; hide what does not apply (share fields); cards keep their distance; About from the version bottom left.
   **Chrome colours only from MatDesktop's theme** (`Mat.*` resources, `Themed(...)`); the one value ThixSpace gives is its accent
-  `#0E8074`. The **data colours of the map** are the validated categorical palette in `FileCategories` (Core) – eight hues in a
+  `#DB2777` (the colour of its icon, Matthix.Apps docs/ICONS.md). The **data colours of the map** are the validated categorical palette in `FileCategories` (Core) – eight hues in a
   fixed order + neutral "Sonstige", a diverging blue ↔ grey ↔ red for changes; identity never by colour alone (legend, tooltip,
   list). `UiTests.No_window_writes_a_colour_of_its_own` holds the UI project to it.
 - **Platforms:** one code base; differences behind `OperatingSystem.IsWindows()/IsMacOS()`. macOS cannot be checked from Windows:
