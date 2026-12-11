@@ -35,7 +35,10 @@ autostart, tray, self test, snapshots, CI) comes from ThixClip.
   comparison, treemap, token store, COM shortcut, every window. CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixSpace.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again
   with `node ../MatCloud/tools/contract-copy.js src/ThixSpace.Core`; `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds it.
-- **MatDesktop** (`src/ThixSpace/MatDesktop/`) is a COPY from MatDesign (0.4.0): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
+- **MatDesktop** (`src/ThixSpace/MatDesktop/`) is a COPY from MatDesign (0.5.0): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
+- **The menu of the program on macOS** (MatDesktop's `MatAppMenu`: `UseMatAppMenu()` in `Program.BuildAvaloniaApp`, `MatAppMenu.Install` in
+  `App.Initialize`): "Über ThixSpace" opens the About page, "Einstellungen …" (⌘,) the settings, both in the main window; "ThixSpace beenden"
+  (⌘Q) ends as "Beenden" of the menu bar does (`ShutdownRequested` → `ExitApplication`). No `.With(new MacOSPlatformOptions …)` after `UseMatAppMenu()`.
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixSpace/Assets`.
 - `THIXSPACE_DATA_DIR=<folder>` runs an own instance with its own data. Windows screenshots of the real window need a real screen
   (a disconnected RDP session has 640x480; the map keeps a minimum height of 280 px).

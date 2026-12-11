@@ -46,6 +46,11 @@ public partial class App : Application
         MatText.Language = "de";
         // the icon of every window (MatWindow.DefaultIcon): the main window, the dialogs, the setup
         MatTheme.Install(this, new MatThemeOptions(Accent) { Icon = Ui.AppIcon });
+        // macOS: the menu of the program – "Über ThixSpace" opens the About page, "Einstellungen …" (⌘,) the settings, both in the main window
+        // (shown first, also from the menu bar alone, as the tray does); nothing while the setup runs.
+        MatAppMenu.Install(this, "ThixSpace",
+            about: () => ShowMainWindow(window => window.ShowAbout()),
+            settings: () => ShowMainWindow(window => window.ShowSettings()));
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -114,6 +119,22 @@ public partial class App : Application
 
         _mainWindow = new MainWindow();
         _trayIcon = new TrayIcon(this);
+
+        // "ThixSpace beenden" (⌘Q) in the menu of macOS asks the lifetime to shut down, which the main window would only hide:
+        // end as "Beenden" of the tray / menu bar does.
+        if (_desktop is not null)
+        {
+            _desktop.ShutdownRequested += (_, request) =>
+            {
+                if (_isExiting)
+                {
+                    return;
+                }
+
+                request.Cancel = true;
+                Ui.Post(ExitApplication);
+            };
+        }
 
         SyncService.Start();
         AutoScanService.Start();
