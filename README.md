@@ -60,7 +60,7 @@ Die Version unten links („Version 1.0.0 · release“) öffnet „Über ThixSp
 **Windows** – `ThixSpaceSetup.exe` aus dem [Release-Kanal](https://github.com/Real-TTX/ThixSpace/releases/tag/release-channel)
 starten. Installiert pro Benutzer nach `%LocalAppData%\Programs\ThixSpace` (ohne Administratorrechte), mit Startmenü,
 „Installierte Apps“, optional Autostart, Desktop-Verknüpfung und automatischen Updates (vorausgewählt). Auch über den
-**ThixLauncher** installierbar (Store der Thix-Apps). Deinstallieren über „Installierte Apps“.
+**MatLauncher** installierbar (Store der Thix-Apps). Deinstallieren über „Installierte Apps“.
 
 **„Anwendung ins Tray minimieren“** – fragt das Setup wie den Autostart (beides zunächst aus), Einstellungen › Allgemein ändert es.
 An: Schließen versteckt das Fenster nur, ThixSpace läuft im Infobereich bzw. in der Menüleiste weiter (auf dem Mac dann ohne
@@ -76,7 +76,7 @@ Downloads, andere Volumes) fragt macOS einmal; mit „Festplattenvollzugriff“ 
 
 **Cloud** – die Cloud ist **MatCloud**, die gemeinsame Cloud aller Thix-Apps (eigenes Repository `MatCloud`, Docker, Port 4950).
 In ThixSpace unter Einstellungen › Cloud die Adresse eingeben und **„Im Browser anmelden“** wählen (oder mit Benutzername und
-Passwort). Über den ThixLauncher installiert, ist ThixSpace gleich angemeldet.
+Passwort). Über den MatLauncher installiert, ist ThixSpace gleich angemeldet.
 
 ## Versionen, Kanäle, Updates
 
