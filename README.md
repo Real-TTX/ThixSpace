@@ -67,6 +67,9 @@ An: Schließen versteckt das Fenster nur, ThixSpace läuft im Infobereich bzw. i
 Symbol im Dock) und analysiert dort auf Wunsch regelmäßig; der Autostart startet es unsichtbar dort, ganz beenden geht über
 „Beenden“ im Symbol. Aus (Standard): kein Symbol im Infobereich, Schließen beendet ThixSpace, jeder Start öffnet das Fenster.
 
+Tray-Standard (entschieden 13.12.2026): „Anwendung ins Tray minimieren“ aus, Autostart aus – ThixSpace ist ein gewöhnliches Programm.
+Der Autostart-Standard gilt nur für Neuinstallationen; ein eingerichteter Autostart bleibt. Auf dem Mac noch ungetestet.
+
 **macOS** – `ThixSpace-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und ThixSpace in „Programme“ ziehen.
 Die App ist (noch) ad hoc signiert: beim ersten Start Rechtsklick › Öffnen. Für geschützte Ordner (Schreibtisch, Dokumente,
 Downloads, andere Volumes) fragt macOS einmal; mit „Festplattenvollzugriff“ liest ThixSpace alles.
