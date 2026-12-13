@@ -29,7 +29,7 @@ autostart, tray, self test, snapshots, CI) comes from ThixClip.
 - **Snapshots:** `dotnet run --project src/ThixSpace -- --snapshot docs/images` draws every window headless (light, dark, 1x, natural
   size) from `SampleSpace` (Anna's C: three times, a NAS share, a MacBook of another device) with pinned clock 12.11.2026 14:32,
   version 1.0.0, computer ANNA-PC: `setup-*`, `main-{map,map-changes,sources,source,analyses,settings,cloud,cloud-code,about,folded}`,
-  `toast`, `tray-icon-{windows,macos}[-scanning]`. ThixLauncher's store shows `main-map`, `main-sources`, `main-analyses` from here.
+  `toast`, `tray-icon-{windows,macos}[-scanning]`. MatLauncher's store shows `main-map`, `main-sources`, `main-analyses` from here.
   A new page: add it to `Snapshot.cs` (and `FileNames`).
 - `ThixSpace.exe --self-test <report>` checks the published (trimmed) program: JSON, SQLite, a real scan of a temporary folder,
   comparison, treemap, token store, COM shortcut, every window. CI runs it after every Windows publish.
@@ -63,7 +63,7 @@ src/ThixSpace.Core     (no UI) models, business layer (static classes), infrastr
                        LargestFiles, Totals), TreemapLayout (squarified, folders keep a margin, MinimumTileSize 3 px, MaximumTiles, HitTest),
                        FileActionService (Open, Reveal, Delete: real thing, inside the root, not the root, policy DisableDelete; trash locally,
                        for good on a share; takes the node out of the tree), AutoScanService (hourly: sources due by AutoScan), SyncService
-                       (sign-in in the browser / password / ThixLauncher handoff; loop push -> pull -> long poll), SpaceSyncItems (collections
+                       (sign-in in the browser / password / MatLauncher handoff; loop push -> pull -> long poll), SpaceSyncItems (collections
                        "sources" and "analyses" as JSON; analysis tree Brotli+Base64 pruned until it fits SyncContract.MaxDataLength),
                        SampleSpace (sample data, temp folders only), SettingsService, AccessPolicy, AutostartService, InstallService,
                        InstallerOptions, UpdateService (the restart after an update says "--tray"; asked for in the window or with the
@@ -119,4 +119,4 @@ tests/ThixSpace.Tests  SpaceTests, SyncTests, UiTests, PlatformTests; FakeCloud 
 - `.github/workflows/desktop.yml`: Windows (test, publish win-x64 single file = `ThixSpaceSetup.exe`, self test), macOS (test, publish
   osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), publish (manifest `thixspace-update.json` with `installer`, rolling releases
   `release-channel` / `nightly-channel`, versioned release `v<version>` on main).
-- MatCloud knows the app id `space` since contract 1.6.0; ThixLauncher lists ThixSpace in its catalog (`thixspace`, CloudApp Space).
+- MatCloud knows the app id `space` since contract 1.6.0; MatLauncher lists ThixSpace in its catalog (`thixspace`, CloudApp Space).
