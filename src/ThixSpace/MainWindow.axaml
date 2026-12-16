@@ -20,7 +20,7 @@
       <mat:MatTitleBar.Center>
         <!-- A running analysis: always in sight, also on the other pages (a click shows the map) -->
         <Button x:Name="ScanStatus" Theme="{StaticResource MatButton.Ghost}" IsVisible="False" Click="OnScanStatusClick" HorizontalAlignment="Center"
-                AutomationProperties.Name="Laufende Analyse">
+                AutomationProperties.Name="{mat:T 'Laufende Analyse', 'Running analysis'}">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <ProgressBar x:Name="ScanProgress" Theme="{StaticResource MatProgress}" Width="120" Height="5" Maximum="1" VerticalAlignment="Center" />
             <TextBlock x:Name="ScanText" VerticalAlignment="Center" MaxWidth="460" TextTrimming="CharacterEllipsis" />

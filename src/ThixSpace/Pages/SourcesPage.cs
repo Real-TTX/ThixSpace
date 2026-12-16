@@ -20,9 +20,9 @@ namespace ThixSpace.Pages;
 /// </summary>
 public sealed class SourcesPage : UserControl
 {
-    private readonly TextBox _search = new() { Width = 240, Watermark = "Quellen suchen" };
-    private readonly ComboBox _kindFilter = new() { MinWidth = 170, ItemsSource = new[] { "Alle Arten", "Laufwerke und Ordner", "Netzwerkfreigaben" }, SelectedIndex = 0 };
-    private readonly ComboBox _sort = new() { MinWidth = 180, ItemsSource = new[] { "Sortiert nach Name", "Sortiert nach Größe", "Sortiert nach letzter Analyse" }, SelectedIndex = 0 };
+    private readonly TextBox _search = new() { Width = 240, Watermark = T("Quellen suchen", "Search sources") };
+    private readonly ComboBox _kindFilter = new() { MinWidth = 170, ItemsSource = new[] { T("Alle Arten", "All kinds"), T("Laufwerke und Ordner", "Drives and folders"), T("Netzwerkfreigaben", "Network shares") }, SelectedIndex = 0 };
+    private readonly ComboBox _sort = new() { MinWidth = 180, ItemsSource = new[] { T("Sortiert nach Name", "Sorted by name"), T("Sortiert nach Größe", "Sorted by size"), T("Sortiert nach letzter Analyse", "Sorted by last analysis") }, SelectedIndex = 0 };
     private readonly ListBox _list = new();
     private readonly TextBlock _count = new();
     private readonly InfoBar _message = new();
@@ -75,9 +75,9 @@ public sealed class SourcesPage : UserControl
     private Control BuildList()
     {
         _search.Theme = Ui.Theme("MatSearchBox");
-        AutomationProperties.SetName(_search, "Quellen suchen");
-        AutomationProperties.SetName(_kindFilter, "Art");
-        AutomationProperties.SetName(_sort, "Sortierung");
+        AutomationProperties.SetName(_search, T("Quellen suchen", "Search sources"));
+        AutomationProperties.SetName(_kindFilter, T("Art", "Kind"));
+        AutomationProperties.SetName(_sort, T("Sortierung", "Sort order"));
         _search.TextChanged += (_, _) => Refresh();
         _kindFilter.SelectionChanged += (_, _) => Refresh();
         _sort.SelectionChanged += (_, _) => Refresh();
@@ -92,7 +92,7 @@ public sealed class SourcesPage : UserControl
         _list.Theme = Ui.Theme("MatList");
         _list.ItemContainerTheme = Ui.Theme("MatCardRow");
         _list.ItemTemplate = new FuncDataTemplate<ScanSource>((source, _) => source is null ? new Panel() : SourceRow(source), supportsRecycling: false);
-        AutomationProperties.SetName(_list, "Quellen");
+        AutomationProperties.SetName(_list, T("Quellen", "Sources"));
         _list.SelectionChanged += (_, _) => UpdateActions();
         _list.DoubleTapped += (_, _) =>
         {
@@ -102,9 +102,9 @@ public sealed class SourcesPage : UserControl
             }
         };
 
-        var newButton = new Button { Content = new IconLabel { Icon = "plus", Text = "Neue Quelle" } }.Themed("MatButton.Primary");
+        var newButton = new Button { Content = new IconLabel { Icon = "plus", Text = T("Neue Quelle", "New source") } }.Themed("MatButton.Primary");
         newButton.Click += (_, _) => ShowNew();
-        _editButton.Content = new IconLabel { Icon = "edit", Text = "Bearbeiten" };
+        _editButton.Content = new IconLabel { Icon = "edit", Text = T("Bearbeiten", "Edit") };
         _editButton.Click += (_, _) =>
         {
             if (_list.SelectedItem is ScanSource source)
@@ -112,7 +112,7 @@ public sealed class SourcesPage : UserControl
                 ShowEdit(source.Id);
             }
         };
-        _scanButton.Content = new IconLabel { Icon = "refresh", Text = "Analysieren" };
+        _scanButton.Content = new IconLabel { Icon = "refresh", Text = T("Analysieren", "Analyze") };
         _scanButton.Click += async (_, _) =>
         {
             if (_list.SelectedItem is ScanSource source && Ui.WindowOf(this) is MainWindow window)
@@ -120,7 +120,7 @@ public sealed class SourcesPage : UserControl
                 await window.ScanSourceAsync(source.Id);
             }
         };
-        _mapButton.Content = new IconLabel { Icon = "grid", Text = "Auf der Karte zeigen" };
+        _mapButton.Content = new IconLabel { Icon = "grid", Text = T("Auf der Karte zeigen", "Show on the map") };
         _mapButton.Click += (_, _) =>
         {
             if (_list.SelectedItem is ScanSource source)
@@ -128,7 +128,7 @@ public sealed class SourcesPage : UserControl
                 (Ui.WindowOf(this) as MainWindow)?.ShowMap(source.Id);
             }
         };
-        _deleteButton.Content = new IconLabel { Icon = "trash", Text = "Löschen" };
+        _deleteButton.Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") };
         _deleteButton.Themed("MatButton.Danger");
         ActionBar.SetSeparated(_deleteButton, true);
         _deleteButton.Click += async (_, _) =>
@@ -150,12 +150,12 @@ public sealed class SourcesPage : UserControl
         var suggestionsBox = new StackPanel
         {
             Margin = new Thickness(0, 0, 0, 8),
-            Children = { new TextBlock { Text = "Laufwerke dieses Computers, die noch keine Quelle sind:", Margin = new Thickness(0, 0, 0, 6) }.Themed("MatText.Muted"), _suggestions },
+            Children = { new TextBlock { Text = T("Laufwerke dieses Computers, die noch keine Quelle sind:", "Drives of this computer that are not a source yet:"), Margin = new Thickness(0, 0, 0, 6) }.Themed("MatText.Muted"), _suggestions },
         };
 
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,*,Auto"), Margin = new Thickness(28, 22, 28, 20) };
-        page.Children.Add(new TextBlock { Text = "Quellen", Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
-        var intro = new TextBlock { Text = "Laufwerke, Ordner und Netzwerkfreigaben (SMB), die ThixSpace analysiert. Mit der Cloud sind sie auf all deinen Computern gleich; ein Laufwerk lässt sich nur auf seinem Computer analysieren.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14), MaxWidth = 860, HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatText.Muted");
+        page.Children.Add(new TextBlock { Text = T("Quellen", "Sources"), Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
+        var intro = new TextBlock { Text = T("Laufwerke, Ordner und Netzwerkfreigaben (SMB), die ThixSpace analysiert. Mit der Cloud sind sie auf all deinen Computern gleich; ein Laufwerk lässt sich nur auf seinem Computer analysieren.", "Drives, folders and network shares (SMB) that ThixSpace analyzes. With the cloud they are the same on all your computers; a drive can only be analyzed on its own computer."), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14), MaxWidth = 860, HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatText.Muted");
         Grid.SetRow(intro, 1);
         page.Children.Add(intro);
         Grid.SetRow(toolbar, 2);
@@ -190,19 +190,19 @@ public sealed class SourcesPage : UserControl
             Children =
             {
                 title,
-                new TextBlock { Text = source.IsShare && source.UserName.Length > 0 ? $"{source.Path}  ·  als {source.UserName}" : source.Path, TextTrimming = TextTrimming.PathSegmentEllipsis }.Themed("MatText.Muted"),
+                new TextBlock { Text = source.IsShare && source.UserName.Length > 0 ? F("{0}  ·  als {1}", "{0}  ·  as {1}", source.Path, source.UserName) : source.Path, TextTrimming = TextTrimming.PathSegmentEllipsis }.Themed("MatText.Muted"),
             },
         };
 
         var size = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Spacing = 2 };
         if (latest is null)
         {
-            size.Children.Add(new TextBlock { Text = "Noch nicht analysiert", HorizontalAlignment = HorizontalAlignment.Right }.Themed("MatText.Muted"));
+            size.Children.Add(new TextBlock { Text = T("Noch nicht analysiert", "Not analyzed yet"), HorizontalAlignment = HorizontalAlignment.Right }.Themed("MatText.Muted"));
         }
         else
         {
             size.Children.Add(new TextBlock { Text = Ui.FormatSize(latest.TotalBytes), FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Right });
-            var detail = $"{Ui.FormatDateTime(latest.StartedAt)} · {analyses.Count} {(analyses.Count == 1 ? "Analyse" : "Analysen")}";
+            var detail = $"{Ui.FormatDateTime(latest.StartedAt)} · {(analyses.Count == 1 ? T("1 Analyse", "1 analysis") : F("{0} Analysen", "{0} analyses", analyses.Count))}";
             if (previous is not null)
             {
                 detail = $"{Ui.FormatDelta(latest.TotalBytes - previous.TotalBytes)} · " + detail;
@@ -247,7 +247,7 @@ public sealed class SourcesPage : UserControl
         _list.ItemsSource = list;
         _list.SelectedItem = list.FirstOrDefault(source => source.Id == selected) ?? list.FirstOrDefault();
         var all = SourceService.List().Count;
-        _count.Text = list.Count == all ? $"{all} {(all == 1 ? "Quelle" : "Quellen")}" : $"{list.Count} von {all} Quellen";
+        _count.Text = list.Count == all ? (all == 1 ? T("1 Quelle", "1 source") : F("{0} Quellen", "{0} sources", all)) : F("{0} von {1} Quellen", "{0} of {1} sources", list.Count, all);
 
         _suggestions.Children.Clear();
         foreach (var drive in SourceService.SuggestedDrives())
@@ -289,7 +289,7 @@ public sealed class SourcesPage : UserControl
         try
         {
             SourceService.Delete(id);
-            _message.Show("Die Quelle und ihre Analysen wurden gelöscht.", InfoSeverity.Success);
+            _message.Show(T("Die Quelle und ihre Analysen wurden gelöscht.", "The source and its analyses were deleted."), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -300,9 +300,11 @@ public sealed class SourcesPage : UserControl
     internal static Task<bool> ConfirmDeleteAsync(Control owner, ScanSource source)
     {
         var count = AnalysisService.List(source.Id).Count;
-        return ConfirmDialog.AskAsync(Ui.WindowOf(owner), "Quelle löschen?",
-            $"„{source.Name}“ und {(count == 1 ? "ihre Analyse" : $"ihre {count} Analysen")} werden gelöscht – mit der Cloud auf all deinen Computern. Auf dem Laufwerk selbst wird nichts gelöscht.",
-            "Löschen", isDestructive: true);
+        return ConfirmDialog.AskAsync(Ui.WindowOf(owner), T("Quelle löschen?", "Delete source?"),
+            count == 1
+                ? F("„{0}“ und ihre Analyse werden gelöscht – mit der Cloud auf all deinen Computern. Auf dem Laufwerk selbst wird nichts gelöscht.", "“{0}” and its analysis will be deleted – with the cloud on all your computers. Nothing is deleted on the drive itself.", source.Name)
+                : F("„{0}“ und ihre {1} Analysen werden gelöscht – mit der Cloud auf all deinen Computern. Auf dem Laufwerk selbst wird nichts gelöscht.", "“{0}” and its {1} analyses will be deleted – with the cloud on all your computers. Nothing is deleted on the drive itself.", source.Name, count),
+            T("Löschen", "Delete"), isDestructive: true);
     }
 }
 
@@ -314,9 +316,9 @@ public sealed class SourceForm : UserControl
 {
     private readonly TextBlock _title = new();
     private readonly TextBox _name = new();
-    private readonly ComboBox _kind = new() { MinWidth = 260, ItemsSource = new[] { "Laufwerk oder Ordner", "Netzwerkfreigabe (SMB)" } };
+    private readonly ComboBox _kind = new() { MinWidth = 260, ItemsSource = new[] { T("Laufwerk oder Ordner", "Drive or folder"), T("Netzwerkfreigabe (SMB)", "Network share (SMB)") } };
     private readonly TextBox _path = new();
-    private readonly Button _browse = new() { Content = new IconLabel { Icon = "folder-open", Text = "Auswählen …" } };
+    private readonly Button _browse = new() { Content = new IconLabel { Icon = "folder-open", Text = T("Auswählen …", "Choose …") } };
     private readonly TextBox _userName = new();
     private readonly TextBox _password = new() { PasswordChar = '●' };
     private readonly MatFormField _pathField;
@@ -333,22 +335,22 @@ public sealed class SourceForm : UserControl
     {
         this.Use(BackgroundProperty, "Mat.Surface");
         _title.Themed("MatText.PageTitle");
-        AutomationProperties.SetName(_kind, "Art");
+        AutomationProperties.SetName(_kind, T("Art", "Kind"));
         _kind.SelectionChanged += (_, _) => ApplyKind();
         _browse.Click += async (_, _) => await BrowseAsync();
 
-        _pathField = new MatFormField { Label = "Ordner oder Laufwerk", Content = new DockPanel { Children = { Docked(_browse, Dock.Right), _path } } };
+        _pathField = new MatFormField { Label = T("Ordner oder Laufwerk", "Folder or drive"), Content = new DockPanel { Children = { Docked(_browse, Dock.Right), _path } } };
         FormErrors.SetField(_pathField, nameof(SourceInput.Path));
-        var nameField = new MatFormField { Label = "Name", Hint = "So erscheint die Quelle in ThixSpace.", Content = _name };
+        var nameField = new MatFormField { Label = T("Name", "Name"), Hint = T("So erscheint die Quelle in ThixSpace.", "This is how the source appears in ThixSpace."), Content = _name };
         FormErrors.SetField(nameField, nameof(SourceInput.Name));
-        var kindField = new MatFormField { Label = "Art", Content = _kind };
+        var kindField = new MatFormField { Label = T("Art", "Kind"), Content = _kind };
         FormErrors.SetField(kindField, nameof(SourceInput.Kind));
-        var userField = new MatFormField { Label = "Benutzername", Hint = "Leer lassen für die Anmeldung dieses Computers.", Content = _userName };
+        var userField = new MatFormField { Label = T("Benutzername", "User name"), Hint = T("Leer lassen für die Anmeldung dieses Computers.", "Leave empty to use this computer’s sign-in."), Content = _userName };
         FormErrors.SetField(userField, nameof(SourceInput.UserName));
         var passwordField = new MatFormField
         {
-            Label = "Passwort",
-            Hint = OperatingSystem.IsMacOS() ? "Bleibt im Schlüsselbund dieses Macs, geht nie in die Cloud. Leer: der Finder fragt beim Verbinden." : "Bleibt geschützt auf diesem Computer, geht nie in die Cloud.",
+            Label = T("Passwort", "Password"),
+            Hint = OperatingSystem.IsMacOS() ? T("Bleibt im Schlüsselbund dieses Macs, geht nie in die Cloud. Leer: der Finder fragt beim Verbinden.", "Stays in this Mac’s keychain, never goes to the cloud. Empty: Finder asks when connecting.") : T("Bleibt geschützt auf diesem Computer, geht nie in die Cloud.", "Stays protected on this computer, never goes to the cloud."),
             Content = _password,
         };
         FormErrors.SetField(passwordField, "Password");
@@ -357,7 +359,7 @@ public sealed class SourceForm : UserControl
         var general = new StackPanel { MaxWidth = 620, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0), Children = { _deviceNote, nameField, kindField, _pathField, _shareFields } };
         _analyses.Theme = Ui.Theme("MatList");
         _analyses.ItemContainerTheme = Ui.Theme("MatChoiceRow");
-        _analyses.ItemTemplate = new FuncDataTemplate<Analysis>((analysis, _) => analysis is null ? new TextBlock() : new TextBlock { Text = $"{Ui.FormatDateTime(analysis.StartedAt)}  ·  {Ui.FormatSize(analysis.TotalBytes)}  ·  {Ui.FormatCount(analysis.FileCount)} Dateien  ·  {analysis.DeviceName}", VerticalAlignment = VerticalAlignment.Center });
+        _analyses.ItemTemplate = new FuncDataTemplate<Analysis>((analysis, _) => analysis is null ? new TextBlock() : new TextBlock { Text = F("{0}  ·  {1}  ·  {2} Dateien  ·  {3}", analysis.FileCount == 1 ? "{0}  ·  {1}  ·  {2} file  ·  {3}" : "{0}  ·  {1}  ·  {2} files  ·  {3}", Ui.FormatDateTime(analysis.StartedAt), Ui.FormatSize(analysis.TotalBytes), Ui.FormatCount(analysis.FileCount), analysis.DeviceName), VerticalAlignment = VerticalAlignment.Center });
         _analyses.DoubleTapped += (_, _) =>
         {
             if (_analyses.SelectedItem is Analysis analysis)
@@ -365,15 +367,15 @@ public sealed class SourceForm : UserControl
                 (Ui.WindowOf(this) as MainWindow)?.ShowMap(analysis.SourceId, analysis.Id);
             }
         };
-        var analysesHint = new TextBlock { Text = "Doppelklick zeigt eine Analyse auf der Karte.", Margin = new Thickness(0, 12, 0, 8) }.Themed("MatText.Muted");
-        _analysesTab = new TabItem { Header = "Analysen", Content = new DockPanel { Children = { Docked(analysesHint, Dock.Top), _analyses } } };
-        _tabs.ItemsSource = new[] { new TabItem { Header = "Allgemein", Content = new ScrollViewer { Content = general } }, _analysesTab };
+        var analysesHint = new TextBlock { Text = T("Doppelklick zeigt eine Analyse auf der Karte.", "Double-click shows an analysis on the map."), Margin = new Thickness(0, 12, 0, 8) }.Themed("MatText.Muted");
+        _analysesTab = new TabItem { Header = T("Analysen", "Analyses"), Content = new DockPanel { Children = { Docked(analysesHint, Dock.Top), _analyses } } };
+        _tabs.ItemsSource = new[] { new TabItem { Header = T("Allgemein", "General"), Content = new ScrollViewer { Content = general } }, _analysesTab };
 
-        var save = new Button { Content = new IconLabel { Icon = "save", Text = "Speichern" }, IsDefault = true }.Themed("MatButton.Primary");
+        var save = new Button { Content = new IconLabel { Icon = "save", Text = T("Speichern", "Save") }, IsDefault = true }.Themed("MatButton.Primary");
         save.Click += (_, _) => Save();
-        var back = new Button { Content = new IconLabel { Icon = "back", Text = "Zurück" }, IsCancel = true };
+        var back = new Button { Content = new IconLabel { Icon = "back", Text = T("Zurück", "Back") }, IsCancel = true };
         back.Click += (_, _) => Closed?.Invoke(this, EventArgs.Empty);
-        _deleteButton.Content = new IconLabel { Icon = "trash", Text = "Löschen" };
+        _deleteButton.Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") };
         _deleteButton.Themed("MatButton.Danger");
         ActionBar.SetSeparated(_deleteButton, true);
         _deleteButton.Click += async (_, _) =>
@@ -425,13 +427,13 @@ public sealed class SourceForm : UserControl
         _source = source;
         _message.Hide();
         FormErrors.ShowError(this, null, "");
-        _title.Text = source is null ? "Neue Quelle" : source.Name;
+        _title.Text = source is null ? T("Neue Quelle", "New source") : source.Name;
         _name.Text = source?.Name ?? "";
         _kind.SelectedIndex = (int)(source?.Kind ?? SourceKind.Local);
         _path.Text = source?.Path ?? "";
         _userName.Text = source?.UserName ?? "";
         _password.Text = "";
-        _password.Watermark = source?.HasPassword == true ? "gespeichert – leer lassen, um es zu behalten" : "";
+        _password.Watermark = source?.HasPassword == true ? T("gespeichert – leer lassen, um es zu behalten", "saved – leave empty to keep it") : "";
         _deleteButton.IsVisible = source is not null;
         _analysesTab.IsVisible = source is not null;
         _analyses.ItemsSource = source is null ? [] : AnalysisService.List(source.Id);
@@ -440,7 +442,7 @@ public sealed class SourceForm : UserControl
         _path.IsEnabled = _browse.IsEnabled = !foreign;
         if (foreign)
         {
-            _deviceNote.Show($"Diese Quelle gehört zu {source!.DeviceName}. Den Pfad kannst du nur dort ändern, den Namen hier.", InfoSeverity.Info);
+            _deviceNote.Show(F("Diese Quelle gehört zu {0}. Den Pfad kannst du nur dort ändern, den Namen hier.", "This source belongs to {0}. You can change its path only there, its name here.", source!.DeviceName), InfoSeverity.Info);
         }
         else
         {
@@ -457,11 +459,11 @@ public sealed class SourceForm : UserControl
         var isShare = _kind.SelectedIndex == (int)SourceKind.Smb;
         _shareFields.IsVisible = isShare;
         _browse.IsVisible = !isShare;
-        _pathField.Label = isShare ? "Adresse der Freigabe" : "Ordner oder Laufwerk";
+        _pathField.Label = isShare ? T("Adresse der Freigabe", "Address of the share") : T("Ordner oder Laufwerk", "Folder or drive");
         _pathField.Hint = isShare
-            ? (OperatingSystem.IsWindows() ? @"z. B. \\nas\daten oder \\192.168.1.10\fotos\2026" : "z. B. smb://nas/daten oder smb://192.168.1.10/fotos/2026")
-            : (OperatingSystem.IsWindows() ? @"z. B. C:\ oder D:\Projekte" : "z. B. / oder /Users/anna/Projekte");
-        _path.Watermark = isShare ? (OperatingSystem.IsWindows() ? @"\\server\freigabe" : "smb://server/freigabe") : "";
+            ? (OperatingSystem.IsWindows() ? T(@"z. B. \\nas\daten oder \\192.168.1.10\fotos\2026", @"e.g. \\nas\data or \\192.168.1.10\photos\2026") : T("z. B. smb://nas/daten oder smb://192.168.1.10/fotos/2026", "e.g. smb://nas/data or smb://192.168.1.10/photos/2026"))
+            : (OperatingSystem.IsWindows() ? T(@"z. B. C:\ oder D:\Projekte", @"e.g. C:\ or D:\Projects") : T("z. B. / oder /Users/anna/Projekte", "e.g. / or /Users/anna/Projects"));
+        _path.Watermark = isShare ? (OperatingSystem.IsWindows() ? T(@"\\server\freigabe", @"\\server\share") : T("smb://server/freigabe", "smb://server/share")) : "";
     }
 
     private async Task BrowseAsync()
@@ -471,7 +473,7 @@ public sealed class SourceForm : UserControl
             return;
         }
 
-        var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Ordner oder Laufwerk wählen", AllowMultiple = false });
+        var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = T("Ordner oder Laufwerk wählen", "Choose a folder or drive"), AllowMultiple = false });
         if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path)
         {
             _path.Text = path;

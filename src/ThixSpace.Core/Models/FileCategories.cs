@@ -14,8 +14,12 @@ public enum FileCategory
     Other = 8,
 }
 
-/// <summary>One kind of file: its name, the colour of its tiles in light and dark mode and its icon of the sprite.</summary>
-public sealed record FileCategoryInfo(FileCategory Category, string Name, string LightColor, string DarkColor, string Icon);
+/// <summary>One kind of file: its name (German, English), the colour of its tiles in light and dark mode and its icon of the sprite.</summary>
+public sealed record FileCategoryInfo(FileCategory Category, string GermanName, string EnglishName, string LightColor, string DarkColor, string Icon)
+{
+    /// <summary>The name shown (legend, list, tool tip) in the language in force; never stored or compared.</summary>
+    public string Name => T(GermanName, EnglishName);
+}
 
 /// <summary>
 /// Which kind a file is (by its extension) and the colours of the kinds on the map. The colours are DATA, not chrome: the
@@ -28,15 +32,15 @@ public static class FileCategories
 {
     public static readonly IReadOnlyList<FileCategoryInfo> Palette =
     [
-        new(FileCategory.Video, "Videos", "#2a78d6", "#3987e5", "tv"),
-        new(FileCategory.Image, "Bilder", "#eb6834", "#d95926", "image"),
-        new(FileCategory.Audio, "Audio", "#1baf7a", "#199e70", "volume"),
-        new(FileCategory.Document, "Dokumente", "#eda100", "#c98500", "file-text"),
-        new(FileCategory.Archive, "Archive", "#e87ba4", "#d55181", "archive"),
-        new(FileCategory.Program, "Programme", "#008300", "#0ca30c", "box"),
-        new(FileCategory.Development, "Entwicklung", "#6250d6", "#9085e9", "code"),
-        new(FileCategory.System, "System & Cache", "#e34948", "#e66767", "settings"),
-        new(FileCategory.Other, "Sonstige", "#a3a29c", "#6b6a64", "file"),
+        new(FileCategory.Video, "Videos", "Videos", "#2a78d6", "#3987e5", "tv"),
+        new(FileCategory.Image, "Bilder", "Images", "#eb6834", "#d95926", "image"),
+        new(FileCategory.Audio, "Audio", "Audio", "#1baf7a", "#199e70", "volume"),
+        new(FileCategory.Document, "Dokumente", "Documents", "#eda100", "#c98500", "file-text"),
+        new(FileCategory.Archive, "Archive", "Archives", "#e87ba4", "#d55181", "archive"),
+        new(FileCategory.Program, "Programme", "Programs", "#008300", "#0ca30c", "box"),
+        new(FileCategory.Development, "Entwicklung", "Development", "#6250d6", "#9085e9", "code"),
+        new(FileCategory.System, "System & Cache", "System & cache", "#e34948", "#e66767", "settings"),
+        new(FileCategory.Other, "Sonstige", "Other", "#a3a29c", "#6b6a64", "file"),
     ];
 
     /// <summary>The diverging colours of "Veränderung": shrunk (blue) ↔ unchanged (grey) ↔ grown (red), per mode.</summary>

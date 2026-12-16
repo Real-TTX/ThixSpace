@@ -77,7 +77,7 @@ public sealed class NodeList : UserControl
                 new Setter(ListBoxItem.PaddingProperty, new Thickness(6, 0, 8, 0)),
             },
         });
-        AutomationProperties.SetName(_list, "Dateien und Ordner");
+        AutomationProperties.SetName(_list, T("Dateien und Ordner", "Files and folders"));
         _list.SelectionChanged += (_, _) =>
         {
             if (!_isSettingSelection && _list.SelectedItem is NodeRow { Node: { } node, IsNote: false })
@@ -205,7 +205,7 @@ public sealed class NodeList : UserControl
                 Content = new MatIcon { Icon = row.IsExpanded ? "chevron-down" : "chevron-right", Size = 14 },
                 Focusable = false,
             };
-            AutomationProperties.SetName(arrow, row.IsExpanded ? "Zuklappen" : "Aufklappen");
+            AutomationProperties.SetName(arrow, row.IsExpanded ? T("Zuklappen", "Collapse") : T("Aufklappen", "Expand"));
             arrow.Click += (_, e) =>
             {
                 e.Handled = true;

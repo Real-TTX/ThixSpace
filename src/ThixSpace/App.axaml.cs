@@ -105,7 +105,7 @@ public partial class App : Application
     {
         if (await Task.Run(() => SyncService.ConnectFromLauncherAsync()) is { } account)
         {
-            Ui.Post(() => _trayIcon?.ShowNotification("Mit der MatCloud verbunden", $"ThixSpace gleicht deine Quellen und Analysen jetzt mit der MatCloud ab (Konto {account}, angemeldet von MatLauncher)."));
+            Ui.Post(() => _trayIcon?.ShowNotification(T("Mit der MatCloud verbunden", "Connected to MatCloud"), F("ThixSpace gleicht deine Quellen und Analysen jetzt mit der MatCloud ab (Konto {0}, angemeldet von MatLauncher).", "ThixSpace now syncs your sources and analyses with MatCloud (account {0}, signed in by MatLauncher).", account)));
         }
     }
 
@@ -175,7 +175,7 @@ public partial class App : Application
             _trayIcon?.SetUpdateAvailable(result.IsUpdateAvailable);
             if (result is { IsUpdateAvailable: true, Manifest: { } manifest } && !SettingsService.Get().InstallUpdatesAutomatically)
             {
-                _trayIcon?.ShowNotification("Update verfügbar", $"ThixSpace {manifest.Version} kann installiert werden (Einstellungen › Updates).");
+                _trayIcon?.ShowNotification(T("Update verfügbar", "Update available"), F("ThixSpace {0} kann installiert werden (Einstellungen › Updates).", "ThixSpace {0} can be installed (Settings › Updates).", manifest.Version));
             }
         };
         UpdateCoordinator.Start();
@@ -190,9 +190,9 @@ public partial class App : Application
 
             var analysis = result.Analysis;
             var text = result.Delta is { } delta
-                ? $"{analysis.SourceName}: {Ui.FormatSize(analysis.TotalBytes)} ({Ui.FormatDelta(delta)} seit der letzten Analyse)."
-                : $"{analysis.SourceName}: {Ui.FormatSize(analysis.TotalBytes)} in {Ui.FormatCount(analysis.FileCount)} Dateien.";
-            _trayIcon?.ShowNotification("Analyse fertig", text, navigate: window => window.ShowMap(analysis.SourceId, analysis.Id));
+                ? F("{0}: {1} ({2} seit der letzten Analyse).", "{0}: {1} ({2} since the last analysis).", analysis.SourceName, Ui.FormatSize(analysis.TotalBytes), Ui.FormatDelta(delta))
+                : F("{0}: {1} in {2} Dateien.", analysis.FileCount == 1 ? "{0}: {1} in {2} file." : "{0}: {1} in {2} files.", analysis.SourceName, Ui.FormatSize(analysis.TotalBytes), Ui.FormatCount(analysis.FileCount));
+            _trayIcon?.ShowNotification(T("Analyse fertig", "Analysis done"), text, navigate: window => window.ShowMap(analysis.SourceId, analysis.Id));
         });
 
         // An analysis the user started, finished while the window was hidden.
@@ -200,7 +200,7 @@ public partial class App : Application
         {
             if (result.Analysis is { } analysis && !result.Job.IsAutomatic && _mainWindow is { IsVisible: false })
             {
-                _trayIcon?.ShowNotification("Analyse fertig", $"{analysis.SourceName}: {Ui.FormatSize(analysis.TotalBytes)} in {Ui.FormatCount(analysis.FileCount)} Dateien.",
+                _trayIcon?.ShowNotification(T("Analyse fertig", "Analysis done"), F("{0}: {1} in {2} Dateien.", analysis.FileCount == 1 ? "{0}: {1} in {2} file." : "{0}: {1} in {2} files.", analysis.SourceName, Ui.FormatSize(analysis.TotalBytes), Ui.FormatCount(analysis.FileCount)),
                     navigate: window => window.ShowMap(analysis.SourceId, analysis.Id));
             }
         });
@@ -460,6 +460,6 @@ public partial class App : Application
             return;
         }
 
-        _trayIcon?.ShowNotification("Unerwarteter Fehler", $"{e.Exception.Message} – Details im Protokoll ({AppPaths.LogDirectory}).", isWarning: true);
+        _trayIcon?.ShowNotification(T("Unerwarteter Fehler", "Unexpected error"), F("{0} – Details im Protokoll ({1}).", "{0} – details in the log ({1}).", e.Exception.Message, AppPaths.LogDirectory), isWarning: true);
     }
 }

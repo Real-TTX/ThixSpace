@@ -29,17 +29,17 @@ public sealed class MapPage : UserControl
     private readonly ComboBox _sourceChoice = new() { MinWidth = 220, MaxWidth = 320 };
     private readonly ComboBox _analysisChoice = new() { MinWidth = 210 };
     private readonly ComboBox _compareChoice = new() { MinWidth = 210 };
-    private readonly TextBox _search = new() { Width = 250, Watermark = "Dateien und Ordner suchen" };
+    private readonly TextBox _search = new() { Width = 250, Watermark = T("Dateien und Ordner suchen", "Search files and folders") };
     private readonly ComboBox _typeChoice = new() { MinWidth = 160 };
     private readonly ComboBox _coloringChoice = new() { MinWidth = 170 };
     private readonly Button _scanButton = new();
-    private readonly IconLabel _scanLabel = new() { Icon = "refresh", Text = "Analysieren" };
+    private readonly IconLabel _scanLabel = new() { Icon = "refresh", Text = T("Analysieren", "Analyze") };
     private readonly WrapPanel _stats = new() { Orientation = Orientation.Horizontal };
     private readonly StackPanel _breadcrumb = new() { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
     private readonly TabControl _tabs = new();
-    private readonly NodeList _tree = new() { EmptyText = "Hier ist nichts." };
-    private readonly NodeList _largest = new() { EmptyText = "Keine Dateien gefunden." };
-    private readonly NodeList _changes = new() { EmptyText = "Wähle oben eine frühere Analyse zum Vergleich." };
+    private readonly NodeList _tree = new() { EmptyText = T("Hier ist nichts.", "Nothing here.") };
+    private readonly NodeList _largest = new() { EmptyText = T("Keine Dateien gefunden.", "No files found.") };
+    private readonly NodeList _changes = new() { EmptyText = T("Wähle oben eine frühere Analyse zum Vergleich.", "Choose an earlier analysis above to compare with.") };
     private readonly StackPanel _typeList = new() { Spacing = 4 };
     private readonly TabItem _changesTab;
     private readonly TreemapView _map = new();
@@ -77,7 +77,7 @@ public sealed class MapPage : UserControl
     {
         this.Use(BackgroundProperty, "Mat.Surface");
         _listColumn = new ColumnDefinition(SettingsService.Get().TreeWidth, GridUnitType.Pixel) { MinWidth = 260 };
-        _changesTab = new TabItem { Header = "Veränderungen", Content = _changes };
+        _changesTab = new TabItem { Header = T("Veränderungen", "Changes"), Content = _changes };
         BuildLayout();
         Wire();
         ReloadSources();
@@ -152,22 +152,22 @@ public sealed class MapPage : UserControl
     private void BuildLayout()
     {
         // the toolbar: what is shown (source, analysis, comparison) and how (search, kind, colouring); the primary action at its end
-        AutomationProperties.SetName(_sourceChoice, "Quelle");
-        AutomationProperties.SetName(_analysisChoice, "Analyse");
-        AutomationProperties.SetName(_compareChoice, "Vergleichen mit");
-        AutomationProperties.SetName(_search, "Dateien und Ordner suchen");
-        AutomationProperties.SetName(_typeChoice, "Dateityp");
-        AutomationProperties.SetName(_coloringChoice, "Färbung");
+        AutomationProperties.SetName(_sourceChoice, T("Quelle", "Source"));
+        AutomationProperties.SetName(_analysisChoice, T("Analyse", "Analysis"));
+        AutomationProperties.SetName(_compareChoice, T("Vergleichen mit", "Compare with"));
+        AutomationProperties.SetName(_search, T("Dateien und Ordner suchen", "Search files and folders"));
+        AutomationProperties.SetName(_typeChoice, T("Dateityp", "File type"));
+        AutomationProperties.SetName(_coloringChoice, T("Färbung", "Coloring"));
         _search.Theme = Ui.Theme("MatSearchBox");
-        _typeChoice.ItemsSource = new[] { "Alle Dateitypen" }.Concat(FileCategories.Palette.Select(info => info.Name)).ToList();
+        _typeChoice.ItemsSource = new[] { T("Alle Dateitypen", "All file types") }.Concat(FileCategories.Palette.Select(info => info.Name)).ToList();
         _typeChoice.SelectedIndex = 0;
-        _coloringChoice.ItemsSource = new[] { "Farbe: Dateityp", "Farbe: Veränderung" };
+        _coloringChoice.ItemsSource = new[] { T("Farbe: Dateityp", "Color: file type"), T("Farbe: Veränderung", "Color: change") };
         _coloringChoice.SelectedIndex = (int)SettingsService.Get().MapColoring;
         _scanButton.Content = _scanLabel;
         _scanButton.Themed("MatButton.Primary");
-        ToolTip.SetTip(_scanButton, "Die Quelle jetzt neu analysieren (F5)");
+        ToolTip.SetTip(_scanButton, T("Die Quelle jetzt neu analysieren (F5)", "Analyze the source again now (F5)"));
 
-        var title = new TextBlock { Text = "Karte" }.Themed("MatText.PageTitle");
+        var title = new TextBlock { Text = T("Karte", "Map") }.Themed("MatText.PageTitle");
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 0, 0, 12) };
         header.Children.Add(title);
         Grid.SetColumn(_scanButton, 1);
@@ -176,7 +176,7 @@ public sealed class MapPage : UserControl
         var toolbar = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
         foreach (var (label, control) in new (string, Control)[]
                  {
-                     ("Quelle", _sourceChoice), ("Analyse", _analysisChoice), ("Vergleich", _compareChoice), ("", _search), ("", _typeChoice), ("", _coloringChoice),
+                     (T("Quelle", "Source"), _sourceChoice), (T("Analyse", "Analysis"), _analysisChoice), (T("Vergleich", "Comparison"), _compareChoice), ("", _search), ("", _typeChoice), ("", _coloringChoice),
                  })
         {
             var item = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 0, 14, 6) };
@@ -195,18 +195,18 @@ public sealed class MapPage : UserControl
         var typesScroll = new ScrollViewer { Content = _typeList, Padding = new Thickness(0, 4, 8, 4) };
         _tabs.ItemsSource = new[]
         {
-            new TabItem { Header = "Ordner", Content = _tree },
-            new TabItem { Header = "Größte Dateien", Content = _largest },
+            new TabItem { Header = T("Ordner", "Folders"), Content = _tree },
+            new TabItem { Header = T("Größte Dateien", "Largest files"), Content = _largest },
             _changesTab,
-            new TabItem { Header = "Dateitypen", Content = typesScroll },
+            new TabItem { Header = T("Dateitypen", "File types"), Content = typesScroll },
         };
         _tabs.SelectedIndex = 0;
         var listCard = new Border { Padding = new Thickness(10, 6, 6, 8), Child = _tabs }.Themed("MatCard");
 
         // the map with its path above and its legend below
         var zoomOut = new Button { Content = new MatIcon { Icon = "zoom-out", Size = 16 }, Padding = new Thickness(6, 4) }.Themed("MatButton.Ghost");
-        AutomationProperties.SetName(zoomOut, "Eine Ebene höher");
-        ToolTip.SetTip(zoomOut, "Eine Ebene höher (Rücktaste)");
+        AutomationProperties.SetName(zoomOut, T("Eine Ebene höher", "Up one level"));
+        ToolTip.SetTip(zoomOut, T("Eine Ebene höher (Rücktaste)", "Up one level (Backspace)"));
         zoomOut.Click += (_, _) => ZoomOut();
         var pathRow = new DockPanel { Margin = new Thickness(0, 0, 0, 8), LastChildFill = true };
         DockPanel.SetDock(zoomOut, Dock.Left);
@@ -238,16 +238,16 @@ public sealed class MapPage : UserControl
         var middle = new Panel { MinHeight = 280, Children = { _content, _progressCard, _emptyCard } };
 
         // the actions: positive to negative, "Löschen" apart
-        _openButton.Content = new IconLabel { Icon = "external", Text = "Öffnen" };
-        _revealButton.Content = new IconLabel { Icon = "folder-open", Text = OperatingSystem.IsMacOS() ? "Im Finder zeigen" : "Im Explorer zeigen" };
-        _copyButton.Content = new IconLabel { Icon = "copy", Text = "Pfad kopieren" };
-        _zoomButton.Content = new IconLabel { Icon = "zoom-in", Text = "Hineinzoomen" };
-        _deleteButton.Content = new IconLabel { Icon = "trash", Text = "Löschen …" };
+        _openButton.Content = new IconLabel { Icon = "external", Text = T("Öffnen", "Open") };
+        _revealButton.Content = new IconLabel { Icon = "folder-open", Text = OperatingSystem.IsMacOS() ? T("Im Finder zeigen", "Show in Finder") : T("Im Explorer zeigen", "Show in Explorer") };
+        _copyButton.Content = new IconLabel { Icon = "copy", Text = T("Pfad kopieren", "Copy path") };
+        _zoomButton.Content = new IconLabel { Icon = "zoom-in", Text = T("Hineinzoomen", "Zoom in") };
+        _deleteButton.Content = new IconLabel { Icon = "trash", Text = T("Löschen …", "Delete …") };
         _deleteButton.Themed("MatButton.Danger");
         ActionBar.SetSeparated(_deleteButton, true);
-        ToolTip.SetTip(_openButton, "Mit dem zugehörigen Programm öffnen (Enter)");
-        ToolTip.SetTip(_zoomButton, "Die Karte auf diesen Ordner beschränken (Doppelklick)");
-        ToolTip.SetTip(_deleteButton, "In den Papierkorb verschieben (Entf)");
+        ToolTip.SetTip(_openButton, T("Mit dem zugehörigen Programm öffnen (Enter)", "Open with its program (Enter)"));
+        ToolTip.SetTip(_zoomButton, T("Die Karte auf diesen Ordner beschränken (Doppelklick)", "Limit the map to this folder (double-click)"));
+        ToolTip.SetTip(_deleteButton, T("In den Papierkorb verschieben (Entf)", "Move to the trash (Del)"));
         var actions = new ActionBar { Children = { _openButton, _revealButton, _copyButton, _zoomButton, _deleteButton } };
         var bottom = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 12, 0, 0) };
         bottom.Children.Add(actions);
@@ -280,7 +280,7 @@ public sealed class MapPage : UserControl
     private readonly ProgressBar _progressBar = new() { Maximum = 1, Height = 6 };
     private readonly TextBlock _progressNumbers = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _progressPath = new() { TextTrimming = TextTrimming.PathSegmentEllipsis };
-    private readonly Button _cancelButton = new() { Content = new IconLabel { Icon = "stop", Text = "Abbrechen" } };
+    private readonly Button _cancelButton = new() { Content = new IconLabel { Icon = "stop", Text = T("Abbrechen", "Cancel") } };
 
     private void BuildProgressCard()
     {
@@ -443,7 +443,7 @@ public sealed class MapPage : UserControl
             if (_selected is { } node)
             {
                 await Ui.CopyTextAsync(this, node.FullPath);
-                _status.Text = $"Pfad kopiert: {node.FullPath}";
+                _status.Text = F("Pfad kopiert: {0}", "Path copied: {0}", node.FullPath);
             }
         };
         _zoomButton.Click += (_, _) => ZoomTo(_selected is { IsFolder: true } folder ? folder : _selected?.Parent);
@@ -574,8 +574,8 @@ public sealed class MapPage : UserControl
 
         _scanButton.IsEnabled = _source is not null && SourceService.CanScanHere(_source) && !ScanService.IsScanning;
         ToolTip.SetTip(_scanButton, _source is not null && !SourceService.CanScanHere(_source)
-            ? $"„{_source.Name}“ lässt sich nur auf {_source.DeviceName} analysieren."
-            : "Die Quelle jetzt neu analysieren (F5)");
+            ? F("„{0}“ lässt sich nur auf {1} analysieren.", "“{0}” can only be analyzed on {1}.", _source.Name, _source.DeviceName)
+            : T("Die Quelle jetzt neu analysieren (F5)", "Analyze the source again now (F5)"));
     }
 
     private void OnAnalysesChanged()
@@ -609,7 +609,7 @@ public sealed class MapPage : UserControl
     {
         var version = ++_loadVersion;
         _analysis = analysis;
-        _status.Text = "Lade die Analyse …";
+        _status.Text = T("Lade die Analyse …", "Loading the analysis …");
         var tree = await Task.Run(() => AnalysisService.LoadTree(analysis.Id));
         if (version != _loadVersion)
         {
@@ -620,7 +620,7 @@ public sealed class MapPage : UserControl
         {
             _root = null;
             _map.Root = null;
-            _message.Show("Der Inhalt dieser Analyse ist auf diesem Computer nicht vorhanden.", InfoSeverity.Warning);
+            _message.Show(T("Der Inhalt dieser Analyse ist auf diesem Computer nicht vorhanden.", "The content of this analysis is not on this computer."), InfoSeverity.Warning);
             ShowEmpty();
             return;
         }
@@ -644,8 +644,8 @@ public sealed class MapPage : UserControl
         {
             var own = string.Equals(analysis.DeviceName, Core.Infrastructure.AppInfo.MachineName, StringComparison.OrdinalIgnoreCase);
             _status.Text = own
-                ? "Gespeicherte Analyse: kleine Dateien sind zusammengefasst. Für alle Einzelheiten neu analysieren."
-                : $"Analyse von {analysis.DeviceName}: kleine Dateien sind zusammengefasst.";
+                ? T("Gespeicherte Analyse: kleine Dateien sind zusammengefasst. Für alle Einzelheiten neu analysieren.", "Stored analysis: small files are grouped together. Analyze again for every detail.")
+                : F("Analyse von {0}: kleine Dateien sind zusammengefasst.", "Analysis from {0}: small files are grouped together.", analysis.DeviceName);
         }
 
         FillComparable(compareWith);
@@ -660,7 +660,7 @@ public sealed class MapPage : UserControl
         _isFilling = true;
         try
         {
-            _compareChoice.ItemsSource = new[] { "Kein Vergleich" }.Concat(older.Select(AnalysisText)).ToList();
+            _compareChoice.ItemsSource = new[] { T("Kein Vergleich", "No comparison") }.Concat(older.Select(AnalysisText)).ToList();
             var index = wanted is { } id ? older.FindIndex(analysis => analysis.Id == id) + 1 : _comparison is { } current ? older.FindIndex(analysis => analysis.Id == current.Previous.Id) + 1 : 0;
             _compareChoice.SelectedIndex = Math.Max(0, index);
             _compareChoice.IsEnabled = older.Count > 0;
@@ -692,7 +692,7 @@ public sealed class MapPage : UserControl
     {
         _comparison = comparison;
         _map.Comparison = comparison;
-        ToolTip.SetTip(_changesTab, comparison is null ? "Was seit einer früheren Analyse gewachsen oder geschrumpft ist" : $"Seit {Ui.FormatDateTime(comparison.Previous.StartedAt)}");
+        ToolTip.SetTip(_changesTab, comparison is null ? T("Was seit einer früheren Analyse gewachsen oder geschrumpft ist", "What grew or shrank since an earlier analysis") : F("Seit {0}", "Since {0}", Ui.FormatDateTime(comparison.Previous.StartedAt)));
         RefreshStats();
         RefreshTree();
         RefreshLists();
@@ -718,13 +718,13 @@ public sealed class MapPage : UserControl
                 rows.Add(FlatRow(node, _root.Size));
             }
 
-            _tree.EmptyText = $"Nichts gefunden für „{search}“.";
+            _tree.EmptyText = F("Nichts gefunden für „{0}“.", "Nothing found for “{0}”.", search);
             _tree.SetRows(rows, _selected);
             return;
         }
 
         AddTreeRows(rows, _root, 0);
-        _tree.EmptyText = "Hier ist nichts.";
+        _tree.EmptyText = T("Hier ist nichts.", "Nothing here.");
         _tree.SetRows(rows, _selected);
     }
 
@@ -741,7 +741,7 @@ public sealed class MapPage : UserControl
         {
             if (shown++ >= ChildrenPerFolder)
             {
-                rows.Add(new NodeRow { Node = node, Name = $"… {node.Children.Count - ChildrenPerFolder} weitere (siehe Karte)", Depth = depth + 1, IsNote = true, Icon = "more-horizontal" });
+                rows.Add(new NodeRow { Node = node, Name = F("… {0} weitere (siehe Karte)", "… {0} more (see map)", node.Children.Count - ChildrenPerFolder), Depth = depth + 1, IsNote = true, Icon = "more-horizontal" });
                 break;
             }
 
@@ -755,7 +755,7 @@ public sealed class MapPage : UserControl
         return new NodeRow
         {
             Node = node,
-            Name = node.IsRoot ? node.Name : node.Name,
+            Name = node.IsRoot ? node.Name : node.DisplayName,
             Depth = depth,
             CanExpand = node.HasChildren && node.IsFolder,
             IsExpanded = _expanded.Contains(node),
@@ -790,7 +790,7 @@ public sealed class MapPage : UserControl
 
     private static string ChangeText(NodeChange change) => change.Kind switch
     {
-        ChangeKind.New => "neu",
+        ChangeKind.New => T("neu", "new"),
         ChangeKind.Grown or ChangeKind.Shrunk => Ui.FormatDelta(change.Delta),
         _ => "",
     };
@@ -822,7 +822,7 @@ public sealed class MapPage : UserControl
             }
 
             var entries = cached.Entries;
-            _changes.EmptyText = $"Seit {Ui.FormatDateTime(comparison.Previous.StartedAt)} hat sich nichts Nennenswertes verändert.";
+            _changes.EmptyText = F("Seit {0} hat sich nichts Nennenswertes verändert.", "Nothing worth mentioning has changed since {0}.", Ui.FormatDateTime(comparison.Previous.StartedAt));
             _changes.SetRows(entries.Select(entry => new NodeRow
             {
                 Node = entry.Node,
@@ -830,8 +830,8 @@ public sealed class MapPage : UserControl
                 Detail = entry.Key.Contains('/') ? entry.Key[..entry.Key.LastIndexOf('/')].Replace('/', Path.DirectorySeparatorChar) : _root.Name,
                 Size = entry.Size,
                 Share = Math.Abs(entry.Delta) / (double)Math.Max(1, entries.Max(other => Math.Abs(other.Delta))),
-                SizeText = entry.Kind == ChangeKind.Removed ? "gelöscht" : Ui.FormatSize(entry.Size),
-                ChangeText = entry.Kind == ChangeKind.New ? "neu " + Ui.FormatDelta(entry.Delta) : Ui.FormatDelta(entry.Delta),
+                SizeText = entry.Kind == ChangeKind.Removed ? T("gelöscht", "deleted") : Ui.FormatSize(entry.Size),
+                ChangeText = entry.Kind == ChangeKind.New ? T("neu ", "new ") + Ui.FormatDelta(entry.Delta) : Ui.FormatDelta(entry.Delta),
                 Change = entry.Kind,
                 Icon = entry.IsFolder ? "folder" : FileCategories.Info(FileCategories.Of(FileCategories.ExtensionOf(entry.Name))).Icon,
                 Category = entry.IsFolder ? null : FileCategories.Of(FileCategories.ExtensionOf(entry.Name)),
@@ -840,7 +840,7 @@ public sealed class MapPage : UserControl
         }
         else
         {
-            _changes.EmptyText = _analyses.Count > 1 ? "Wähle oben bei „Vergleich“ eine frühere Analyse." : "Nach der nächsten Analyse dieser Quelle siehst du hier, was gewachsen und was geschrumpft ist.";
+            _changes.EmptyText = _analyses.Count > 1 ? T("Wähle oben bei „Vergleich“ eine frühere Analyse.", "Choose an earlier analysis at “Comparison” above.") : T("Nach der nächsten Analyse dieser Quelle siehst du hier, was gewachsen und was geschrumpft ist.", "After the next analysis of this source you see here what grew and what shrank.");
             _changes.SetRows([], null);
         }
 
@@ -880,7 +880,7 @@ public sealed class MapPage : UserControl
                 Children =
                 {
                     new TextBlock { Text = total.Category.Name, FontWeight = FontWeight.SemiBold },
-                    new TextBlock { Text = $"{Ui.FormatCount(total.Files)} Dateien · {Ui.FormatShare(total.Bytes, whole)}", FontSize = MatTokens.Type.FsXs }.Themed("MatText.Muted"),
+                    new TextBlock { Text = F("{0} Dateien · {1}", total.Files == 1 ? "{0} file · {1}" : "{0} files · {1}", Ui.FormatCount(total.Files), Ui.FormatShare(total.Bytes, whole)), FontSize = MatTokens.Type.FsXs }.Themed("MatText.Muted"),
                 },
             };
             Grid.SetColumn(name, 1);
@@ -897,7 +897,7 @@ public sealed class MapPage : UserControl
             }
 
             AutomationProperties.SetName(button, $"{total.Category.Name}: {Ui.FormatSize(total.Bytes)}");
-            ToolTip.SetTip(button, SelectedCategory == category ? "Wieder alle Dateitypen zeigen" : $"Nur {total.Category.Name} auf der Karte hervorheben");
+            ToolTip.SetTip(button, SelectedCategory == category ? T("Wieder alle Dateitypen zeigen", "Show all file types again") : F("Nur {0} auf der Karte hervorheben", "Highlight only {0} on the map", total.Category.Name));
             button.Click += (_, _) => _typeChoice.SelectedIndex = SelectedCategory == category ? 0 : (int)category + 1;
             _typeList.Children.Add(button);
         }
@@ -1010,14 +1010,14 @@ public sealed class MapPage : UserControl
         {
             if (_comparison is null)
             {
-                _legend.Children.Add(new TextBlock { Text = "Zum Färben nach Veränderung oben eine frühere Analyse zum Vergleich wählen." }.Themed("MatText.Muted"));
+                _legend.Children.Add(new TextBlock { Text = T("Zum Färben nach Veränderung oben eine frühere Analyse zum Vergleich wählen.", "To color by change, choose an earlier analysis to compare with above.") }.Themed("MatText.Muted"));
                 return;
             }
 
-            AddLegend(DataColors.Change(ChangeKind.Shrunk, 1, dark), "geschrumpft");
-            AddLegend(DataColors.Change(ChangeKind.Same, 0, dark), "unverändert / unbekannt");
-            AddLegend(DataColors.Change(ChangeKind.Grown, 0.3, dark), "gewachsen");
-            AddLegend(DataColors.Change(ChangeKind.New, 1, dark), $"neu seit {Ui.FormatDateTime(_comparison.Previous.StartedAt)}");
+            AddLegend(DataColors.Change(ChangeKind.Shrunk, 1, dark), T("geschrumpft", "shrank"));
+            AddLegend(DataColors.Change(ChangeKind.Same, 0, dark), T("unverändert / unbekannt", "unchanged / unknown"));
+            AddLegend(DataColors.Change(ChangeKind.Grown, 0.3, dark), T("gewachsen", "grew"));
+            AddLegend(DataColors.Change(ChangeKind.New, 1, dark), F("neu seit {0}", "new since {0}", Ui.FormatDateTime(_comparison.Previous.StartedAt)));
             return;
         }
 
@@ -1058,23 +1058,25 @@ public sealed class MapPage : UserControl
         }
 
         _stats.IsVisible = true;
-        AddStat("Belegt", Ui.FormatSize(_root.Size), analysis.VolumeTotalBytes is { } volume ? $"von {Ui.FormatSize(volume)} des Laufwerks" : $"in {Ui.FormatCount(_root.FileCount)} Dateien");
+        AddStat(T("Belegt", "Used"), Ui.FormatSize(_root.Size), analysis.VolumeTotalBytes is { } volume
+            ? F("von {0} des Laufwerks", "of the drive’s {0}", Ui.FormatSize(volume))
+            : F("in {0} Dateien", _root.FileCount == 1 ? "in {0} file" : "in {0} files", Ui.FormatCount(_root.FileCount)));
         if (analysis.VolumeFreeBytes is { } free)
         {
-            AddStat("Frei", Ui.FormatSize(free), analysis.VolumeTotalBytes is { } total ? $"{Ui.FormatShare(free, total)} des Laufwerks" : "");
+            AddStat(T("Frei", "Free"), Ui.FormatSize(free), analysis.VolumeTotalBytes is { } total ? F("{0} des Laufwerks", "{0} of the drive", Ui.FormatShare(free, total)) : "");
         }
 
-        AddStat("Dateien", Ui.FormatCount(_root.FileCount), $"in {Ui.FormatCount(_root.FolderCount)} Ordnern");
+        AddStat(T("Dateien", "Files"), Ui.FormatCount(_root.FileCount), F("in {0} Ordnern", _root.FolderCount == 1 ? "in {0} folder" : "in {0} folders", Ui.FormatCount(_root.FolderCount)));
         if (_comparison is { } comparison)
         {
             var delta = _root.Size - comparison.PreviousTotal;
-            AddStat("Veränderung", Ui.FormatDelta(delta), $"seit {Ui.FormatDateTime(comparison.Previous.StartedAt)}", delta > 0 ? "arrow-up" : delta < 0 ? "arrow-down" : null);
+            AddStat(T("Veränderung", "Change"), Ui.FormatDelta(delta), F("seit {0}", "since {0}", Ui.FormatDateTime(comparison.Previous.StartedAt)), delta > 0 ? "arrow-up" : delta < 0 ? "arrow-down" : null);
         }
 
         var age = Ui.FormatDateTime(analysis.StartedAt);
-        AddStat("Analysiert", age, analysis.SkippedCount > 0
-            ? $"{Ui.FormatCount(analysis.SkippedCount)} Ordner ohne Zugriff"
-            : $"in {Ui.FormatDuration(analysis.Duration)}");
+        AddStat(T("Analysiert", "Analyzed"), age, analysis.SkippedCount > 0
+            ? F("{0} Ordner ohne Zugriff", analysis.SkippedCount == 1 ? "{0} folder without access" : "{0} folders without access", Ui.FormatCount(analysis.SkippedCount))
+            : F("in {0}", "in {0}", Ui.FormatDuration(analysis.Duration)));
     }
 
     private void AddStat(string label, string value, string detail, string? icon = null)
@@ -1109,14 +1111,14 @@ public sealed class MapPage : UserControl
     {
         if (node is null)
         {
-            _status.Text = _root is null ? "" : "Klicken wählt, Doppelklick zoomt hinein, Rechtsklick öffnet das Menü.";
+            _status.Text = _root is null ? "" : T("Klicken wählt, Doppelklick zoomt hinein, Rechtsklick öffnet das Menü.", "Click to choose, double-click to zoom in, right-click to open the menu.");
             return;
         }
 
-        var parts = new List<string> { node.IsRoot ? node.Name : node.FullPath, Ui.FormatSize(node.Size) };
+        var parts = new List<string> { node.IsRoot ? node.Name : node.Kind == NodeKind.Rest ? Path.Join(node.Parent?.FullPath, node.DisplayName) : node.FullPath, Ui.FormatSize(node.Size) };
         if (node.Parent is { Size: > 0 } parent)
         {
-            parts.Add($"{Ui.FormatShare(node.Size, parent.Size)} von {parent.Name}");
+            parts.Add(F("{0} von {1}", "{0} of {1}", Ui.FormatShare(node.Size, parent.Size), parent.Name));
         }
 
         if (node.IsFile)
@@ -1125,7 +1127,7 @@ public sealed class MapPage : UserControl
         }
         else if (node.IsFolder)
         {
-            parts.Add($"{Ui.FormatCount(node.FileCount)} Dateien");
+            parts.Add(F("{0} Dateien", node.FileCount == 1 ? "{0} file" : "{0} files", Ui.FormatCount(node.FileCount)));
         }
 
         if (_comparison?.ChangeOf(node) is { IsKnown: true } change && ChangeText(change) is { Length: > 0 } text)
@@ -1150,7 +1152,9 @@ public sealed class MapPage : UserControl
         _deleteButton.IsVisible = !Core.Business.AccessPolicy.IsDeleteDisabled;
         if (_analysis is { } analysis)
         {
-            ToolTip.SetTip(_deleteButton, FileActionService.UsesTrash(analysis) ? "In den Papierkorb verschieben (Entf)" : "Endgültig löschen – eine Netzwerkfreigabe hat keinen Papierkorb (Entf)");
+            ToolTip.SetTip(_deleteButton, FileActionService.UsesTrash(analysis)
+                ? T("In den Papierkorb verschieben (Entf)", "Move to the trash (Del)")
+                : T("Endgültig löschen – eine Netzwerkfreigabe hat keinen Papierkorb (Entf)", "Delete for good – a network share has no trash (Del)"));
         }
     }
 
@@ -1185,13 +1189,15 @@ public sealed class MapPage : UserControl
         var trash = FileActionService.UsesTrash(analysis);
         if (SettingsService.Get().ConfirmDelete)
         {
-            var what = node.IsFolder ? $"den Ordner „{node.Name}“ mit {Ui.FormatCount(node.FileCount)} Dateien" : $"„{node.Name}“";
+            var what = node.IsFolder
+                ? F("den Ordner „{0}“ mit {1} Dateien", node.FileCount == 1 ? "the folder “{0}” with {1} file" : "the folder “{0}” with {1} files", node.Name, Ui.FormatCount(node.FileCount))
+                : F("„{0}“", "“{0}”", node.Name);
             var confirmed = await ConfirmDialog.AskAsync(Ui.WindowOf(this),
-                trash ? "In den Papierkorb verschieben?" : "Endgültig löschen?",
+                trash ? T("In den Papierkorb verschieben?", "Move to the trash?") : T("Endgültig löschen?", "Delete for good?"),
                 trash
-                    ? $"ThixSpace verschiebt {what} ({Ui.FormatSize(node.Size)}) in den Papierkorb. Von dort lässt es sich wiederherstellen.\n\n{node.FullPath}"
-                    : $"{what} ({Ui.FormatSize(node.Size)}) liegt auf einer Netzwerkfreigabe ohne Papierkorb und wird endgültig gelöscht.\n\n{node.FullPath}",
-                trash ? "In den Papierkorb" : "Endgültig löschen",
+                    ? F("ThixSpace verschiebt {0} ({1}) in den Papierkorb. Von dort lässt es sich wiederherstellen.\n\n{2}", "ThixSpace moves {0} ({1}) to the trash. You can restore it from there.\n\n{2}", what, Ui.FormatSize(node.Size), node.FullPath)
+                    : F("{0} ({1}) liegt auf einer Netzwerkfreigabe ohne Papierkorb und wird endgültig gelöscht.\n\n{2}", "ThixSpace deletes {0} ({1}) for good: it is on a network share without a trash.\n\n{2}", what, Ui.FormatSize(node.Size), node.FullPath),
+                trash ? T("In den Papierkorb", "Move to trash") : T("Endgültig löschen", "Delete for good"),
                 isDestructive: true);
             if (!confirmed)
             {
@@ -1207,8 +1213,8 @@ public sealed class MapPage : UserControl
             _selected = null;
             _map.Selected = null;
             _message.Show(result.MovedToTrash
-                ? $"„{result.Name}“ liegt im Papierkorb – {Ui.FormatSize(result.Bytes)} werden frei, sobald er geleert ist."
-                : $"„{result.Name}“ wurde gelöscht – {Ui.FormatSize(result.Bytes)} frei.", InfoSeverity.Success);
+                ? F("„{0}“ liegt im Papierkorb – {1} werden frei, sobald er geleert ist.", "“{0}” is in the trash – {1} become free once it is emptied.", result.Name, Ui.FormatSize(result.Bytes))
+                : F("„{0}“ wurde gelöscht – {1} frei.", "“{0}” was deleted – {1} free.", result.Name, Ui.FormatSize(result.Bytes)), InfoSeverity.Success);
             if (parent is not null)
             {
                 Choose(parent, fromMap: true);
@@ -1230,14 +1236,14 @@ public sealed class MapPage : UserControl
         var real = node.Kind != NodeKind.Rest;
         var items = new List<MenuItem>
         {
-            MenuEntry("Öffnen", "external", real, () => RunOnSelected(FileActionService.Open)),
-            MenuEntry(OperatingSystem.IsMacOS() ? "Im Finder zeigen" : "Im Explorer zeigen", "folder-open", real, () => RunOnSelected(FileActionService.Reveal)),
-            MenuEntry("Pfad kopieren", "copy", real, () => _ = Ui.CopyTextAsync(this, node.FullPath)),
-            MenuEntry("Hineinzoomen", "zoom-in", node.IsFolder || node.Parent is not null, () => ZoomTo(node.IsFolder ? node : node.Parent)),
+            MenuEntry(T("Öffnen", "Open"), "external", real, () => RunOnSelected(FileActionService.Open)),
+            MenuEntry(OperatingSystem.IsMacOS() ? T("Im Finder zeigen", "Show in Finder") : T("Im Explorer zeigen", "Show in Explorer"), "folder-open", real, () => RunOnSelected(FileActionService.Reveal)),
+            MenuEntry(T("Pfad kopieren", "Copy path"), "copy", real, () => _ = Ui.CopyTextAsync(this, node.FullPath)),
+            MenuEntry(T("Hineinzoomen", "Zoom in"), "zoom-in", node.IsFolder || node.Parent is not null, () => ZoomTo(node.IsFolder ? node : node.Parent)),
         };
         if (!Core.Business.AccessPolicy.IsDeleteDisabled)
         {
-            items.Add(MenuEntry("Löschen …", "trash", FileActionService.CanDelete(node), () => _ = DeleteSelectedAsync()));
+            items.Add(MenuEntry(T("Löschen …", "Delete …"), "trash", FileActionService.CanDelete(node), () => _ = DeleteSelectedAsync()));
         }
 
         var menu = new ContextMenu { ItemsSource = items, Placement = PlacementMode.Pointer };
@@ -1268,7 +1274,7 @@ public sealed class MapPage : UserControl
             }
         }
 
-        _progressTitle.Text = $"Analysiere „{job.Source.Name}“ …";
+        _progressTitle.Text = F("Analysiere „{0}“ …", "Analyzing “{0}” …", job.Source.Name);
         _progressCard.IsVisible = true;
         _content.IsVisible = false;
         _emptyCard.IsVisible = false;
@@ -1291,7 +1297,9 @@ public sealed class MapPage : UserControl
             _progressBar.Value = Math.Clamp((double)progress.Bytes / expected, 0, 1);
         }
 
-        _progressNumbers.Text = $"{Ui.FormatSize(progress.Bytes)}  ·  {Ui.FormatCount(progress.Files)} Dateien  ·  {Ui.FormatCount(progress.Folders)} Ordner  ·  {Ui.FormatDuration(Core.Infrastructure.AppClock.UtcNow - job.StartedAt)}";
+        _progressNumbers.Text = F("{0}  ·  {1} Dateien  ·  {2} Ordner  ·  {3}",
+            (progress.Files == 1 ? "{0}  ·  {1} file" : "{0}  ·  {1} files") + (progress.Folders == 1 ? "  ·  {2} folder  ·  {3}" : "  ·  {2} folders  ·  {3}"),
+            Ui.FormatSize(progress.Bytes), Ui.FormatCount(progress.Files), Ui.FormatCount(progress.Folders), Ui.FormatDuration(Core.Infrastructure.AppClock.UtcNow - job.StartedAt));
         _progressPath.Text = progress.CurrentPath;
     }
 
@@ -1315,8 +1323,10 @@ public sealed class MapPage : UserControl
             ShowSource(job.SourceId, analysis.Id);
             var previous = AnalysisService.Previous(analysis);
             _message.Show(previous is null
-                ? $"Analyse fertig: {Ui.FormatSize(analysis.TotalBytes)} in {Ui.FormatCount(analysis.FileCount)} Dateien ({Ui.FormatDuration(analysis.Duration)})."
-                : $"Analyse fertig: {Ui.FormatSize(analysis.TotalBytes)}, {Ui.FormatDelta(analysis.TotalBytes - previous.TotalBytes)} seit {Ui.FormatDateTime(previous.StartedAt)}.", InfoSeverity.Success);
+                ? F("Analyse fertig: {0} in {1} Dateien ({2}).", analysis.FileCount == 1 ? "Analysis done: {0} in {1} file ({2})." : "Analysis done: {0} in {1} files ({2}).",
+                    Ui.FormatSize(analysis.TotalBytes), Ui.FormatCount(analysis.FileCount), Ui.FormatDuration(analysis.Duration))
+                : F("Analyse fertig: {0}, {1} seit {2}.", "Analysis done: {0}, {1} since {2}.",
+                    Ui.FormatSize(analysis.TotalBytes), Ui.FormatDelta(analysis.TotalBytes - previous.TotalBytes), Ui.FormatDateTime(previous.StartedAt)), InfoSeverity.Success);
             return;
         }
 
@@ -1326,7 +1336,7 @@ public sealed class MapPage : UserControl
         }
         else
         {
-            _message.Show("Die Analyse wurde abgebrochen.", InfoSeverity.Info);
+            _message.Show(T("Die Analyse wurde abgebrochen.", "The analysis was canceled."), InfoSeverity.Info);
         }
 
         if (_root is not null)
@@ -1366,19 +1376,22 @@ public sealed class MapPage : UserControl
         _status.Text = "";
         if (_source is null)
         {
-            _emptyTitle.Text = "Noch keine Quelle";
-            _emptyText.Text = "Füge ein Laufwerk, einen Ordner oder eine Netzwerkfreigabe (SMB) hinzu. ThixSpace zeigt dann auf einer Karte, was wie viel Platz belegt.";
-            _emptyAction.Content = new IconLabel { Icon = "plus", Text = "Quelle hinzufügen" };
+            _emptyTitle.Text = T("Noch keine Quelle", "No source yet");
+            _emptyText.Text = T("Füge ein Laufwerk, einen Ordner oder eine Netzwerkfreigabe (SMB) hinzu. ThixSpace zeigt dann auf einer Karte, was wie viel Platz belegt.",
+                "Add a drive, a folder or a network share (SMB). ThixSpace then shows on a map what takes how much space.");
+            _emptyAction.Content = new IconLabel { Icon = "plus", Text = T("Quelle hinzufügen", "Add source") };
             _emptyAction.IsEnabled = true;
         }
         else
         {
             var canScan = SourceService.CanScanHere(_source);
-            _emptyTitle.Text = $"„{_source.Name}“ ist noch nicht analysiert";
+            _emptyTitle.Text = F("„{0}“ ist noch nicht analysiert", "“{0}” has not been analyzed yet", _source.Name);
             _emptyText.Text = canScan
-                ? $"Die Analyse liest {_source.Path} mit allen Unterordnern. Das dauert je nach Größe Sekunden bis wenige Minuten; danach zeigt die Karte, was den Platz belegt."
-                : $"Diese Quelle gehört zu {_source.DeviceName} und lässt sich nur dort analysieren. Sobald es dort eine Analyse gibt, erscheint sie hier über die Cloud.";
-            _emptyAction.Content = new IconLabel { Icon = "refresh", Text = "Jetzt analysieren" };
+                ? F("Die Analyse liest {0} mit allen Unterordnern. Das dauert je nach Größe Sekunden bis wenige Minuten; danach zeigt die Karte, was den Platz belegt.",
+                    "The analysis reads {0} with all its subfolders. Depending on the size this takes seconds to a few minutes; then the map shows what takes the space.", _source.Path)
+                : F("Diese Quelle gehört zu {0} und lässt sich nur dort analysieren. Sobald es dort eine Analyse gibt, erscheint sie hier über die Cloud.",
+                    "This source belongs to {0} and can only be analyzed there. As soon as there is an analysis there, it appears here through the cloud.", _source.DeviceName);
+            _emptyAction.Content = new IconLabel { Icon = "refresh", Text = T("Jetzt analysieren", "Analyze now") };
             _emptyAction.IsEnabled = canScan && !ScanService.IsScanning;
         }
     }

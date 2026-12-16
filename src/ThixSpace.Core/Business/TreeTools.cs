@@ -140,6 +140,7 @@ public static class TreeTools
 
         if (restItems > 0)
         {
+            // the name is data (stored and synced, always German); a person reads ScanNode.DisplayName
             copy.AddChild(new ScanNode(restItems == 1 ? "1 kleineres Element" : $"{restItems} kleinere Elemente", NodeKind.Rest, copy)
             {
                 Size = restSize,

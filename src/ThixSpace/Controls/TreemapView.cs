@@ -54,7 +54,7 @@ public sealed class TreemapView : Control
     {
         ClipToBounds = true;
         Cursor = new Cursor(StandardCursorType.Hand);
-        AutomationProperties.SetName(this, "Speicherkarte");
+        AutomationProperties.SetName(this, T("Speicherkarte", "Storage map"));
         ActualThemeVariantChanged += (_, _) => Invalidate(relayout: false);
     }
 
@@ -277,7 +277,7 @@ public sealed class TreemapView : Control
                 {
                     labelled++;
                     var ink = new SolidColorBrush(DataColors.LabelOn(fill));
-                    DrawText(context, tile.Node.Name, typeface, 12, ink, inner.TopLeft + new Point(6, 4), inner.Width - 12);
+                    DrawText(context, tile.Node.DisplayName, typeface, 12, ink, inner.TopLeft + new Point(6, 4), inner.Width - 12);
                     DrawText(context, Ui.FormatSize(tile.Node.Size), smallTypeface, 11, ink, inner.TopLeft + new Point(6, 20), inner.Width - 12, opacity: 0.85);
                 }
             }

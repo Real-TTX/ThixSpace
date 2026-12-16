@@ -62,7 +62,7 @@ public static partial class NetworkShares
             return await ConnectMacAsync(address, userName, password, sourceId, cancellationToken);
         }
 
-        throw new BusinessException("Netzwerkfreigaben werden auf diesem System nicht unterstützt.");
+        throw new BusinessException(T("Netzwerkfreigaben werden auf diesem System nicht unterstützt.", "Network shares are not supported on this system."));
     }
 
     /// <summary>The local path of the folder when the share is reachable without asking (macOS: mounted already); null otherwise.</summary>
@@ -92,7 +92,7 @@ public static partial class NetworkShares
 
         if (!Directory.Exists(address.Unc))
         {
-            throw new BusinessException($"{address.Unc} ist nicht erreichbar. Stimmen Server, Freigabe und Anmeldung?", "Path");
+            throw new BusinessException(F("{0} ist nicht erreichbar. Stimmen Server, Freigabe und Anmeldung?", "{0} cannot be reached. Are the server, share and sign-in correct?", address.Unc), "Path");
         }
 
         return address.Unc;
@@ -100,10 +100,10 @@ public static partial class NetworkShares
 
     private static string DescribeError(int code, ShareAddress address) => code switch
     {
-        5 or 86 or 1326 => "Benutzername oder Passwort stimmen nicht (oder der Zugriff auf die Freigabe ist nicht erlaubt).",
-        53 or 67 or 1203 => $"{address.ShareUnc} wurde nicht gefunden. Stimmen Server und Freigabe?",
-        1311 or 1231 => $"Der Server {address.Server} ist nicht erreichbar.",
-        _ => $"Die Verbindung zu {address.ShareUnc} ist fehlgeschlagen (Fehler {code}).",
+        5 or 86 or 1326 => T("Benutzername oder Passwort stimmen nicht (oder der Zugriff auf die Freigabe ist nicht erlaubt).", "User name or password is incorrect (or access to the share is not allowed)."),
+        53 or 67 or 1203 => F("{0} wurde nicht gefunden. Stimmen Server und Freigabe?", "{0} was not found. Are the server and share correct?", address.ShareUnc),
+        1311 or 1231 => F("Der Server {0} ist nicht erreichbar.", "The server {0} cannot be reached.", address.Server),
+        _ => F("Die Verbindung zu {0} ist fehlgeschlagen (Fehler {1}).", "The connection to {0} failed (error {1}).", address.ShareUnc, code),
     };
 
     private static async Task<string> ConnectMacAsync(ShareAddress address, string userName, string? password, Guid sourceId, CancellationToken cancellationToken)
@@ -123,8 +123,8 @@ public static partial class NetworkShares
             {
                 Log.Warning($"mount_smbfs of {address.Server}/{address.Share} failed ({exitCode})");
                 throw new BusinessException(error.Contains("Authentication", StringComparison.OrdinalIgnoreCase)
-                    ? "Benutzername oder Passwort stimmen nicht."
-                    : $"{address.Url} konnte nicht verbunden werden.", "Path");
+                    ? T("Benutzername oder Passwort stimmen nicht.", "User name or password is incorrect.")
+                    : F("{0} konnte nicht verbunden werden.", "{0} could not be connected.", address.Url), "Path");
             }
 
             return Join(mountPoint, address.SubPath);
@@ -142,7 +142,7 @@ public static partial class NetworkShares
             }
         }
 
-        throw new BusinessException($"{address.Url} wurde nicht verbunden (im Finder abgebrochen oder nicht erreichbar).", "Path");
+        throw new BusinessException(F("{0} wurde nicht verbunden (im Finder abgebrochen oder nicht erreichbar).", "{0} was not connected (canceled in the Finder or unreachable).", address.Url), "Path");
     }
 
     /// <summary>The mount point of //…@server/share in the output of "mount", or null.</summary>
@@ -187,7 +187,7 @@ public static partial class NetworkShares
             startInfo.ArgumentList.Add(argument);
         }
 
-        using var process = Process.Start(startInfo) ?? throw new BusinessException($"{program} konnte nicht gestartet werden.");
+        using var process = Process.Start(startInfo) ?? throw new BusinessException(F("{0} konnte nicht gestartet werden.", "{0} could not be started.", program));
         var error = await process.StandardError.ReadToEndAsync(cancellationToken);
         await process.WaitForExitAsync(cancellationToken);
         return (process.ExitCode, error);

@@ -23,7 +23,7 @@ public static class FileActionService
         }
         catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            throw new BusinessException($"„{node.Name}“ ließ sich nicht öffnen: {exception.Message}");
+            throw new BusinessException(F("„{0}“ ließ sich nicht öffnen: {1}", "“{0}” could not be opened: {1}", node.Name, exception.Message));
         }
     }
 
@@ -37,7 +37,7 @@ public static class FileActionService
         }
         catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            throw new BusinessException($"Der Ordner ließ sich nicht öffnen: {exception.Message}");
+            throw new BusinessException(F("Der Ordner ließ sich nicht öffnen: {0}", "The folder could not be opened: {0}", exception.Message));
         }
     }
 
@@ -54,7 +54,7 @@ public static class FileActionService
         AccessPolicy.EnsureDeleteAllowed();
         if (ScanService.Current is { } running && running.SourceId == analysis.SourceId)
         {
-            throw new BusinessException("Während die Quelle analysiert wird, wird nichts gelöscht.");
+            throw new BusinessException(T("Während die Quelle analysiert wird, wird nichts gelöscht.", "Nothing is deleted while the source is being analyzed."));
         }
 
         var path = CheckedPath(node, allowRoot: false);
@@ -67,12 +67,12 @@ public static class FileActionService
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             Log.Warning($"Delete failed: {exception.GetType().Name}");
-            throw new BusinessException($"„{node.Name}“ ließ sich nicht löschen: {exception.Message}");
+            throw new BusinessException(F("„{0}“ ließ sich nicht löschen: {1}", "“{0}” could not be deleted: {1}", node.Name, exception.Message));
         }
 
         if (File.Exists(path) || Directory.Exists(path))
         {
-            throw new BusinessException($"„{node.Name}“ ist noch da – vielleicht ist es geöffnet oder schreibgeschützt.");
+            throw new BusinessException(F("„{0}“ ist noch da – vielleicht ist es geöffnet oder schreibgeschützt.", "“{0}” is still there – maybe it is open or read-only.", node.Name));
         }
 
         var result = new DeleteResult(node.Name, node.Size, movedToTrash);
@@ -87,24 +87,24 @@ public static class FileActionService
     {
         if (node.Kind == NodeKind.Rest)
         {
-            throw new BusinessException("Das ist eine Zusammenfassung kleiner Elemente, keine einzelne Datei.");
+            throw new BusinessException(T("Das ist eine Zusammenfassung kleiner Elemente, keine einzelne Datei.", "This is a summary of small items, not a single file."));
         }
 
         if (node.IsRoot && !allowRoot)
         {
-            throw new BusinessException("Der analysierte Ordner selbst wird nicht gelöscht – nur was darin liegt.");
+            throw new BusinessException(T("Der analysierte Ordner selbst wird nicht gelöscht – nur was darin liegt.", "The analyzed folder itself is not deleted – only what is in it."));
         }
 
         var root = Path.GetFullPath(node.Root.Name);
         var path = Path.GetFullPath(node.FullPath);
         if (!node.IsRoot && !path.StartsWith(root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar, ScanNode.PathComparison))
         {
-            throw new BusinessException("Das liegt außerhalb der analysierten Quelle.");
+            throw new BusinessException(T("Das liegt außerhalb der analysierten Quelle.", "That is outside the analyzed source."));
         }
 
         if (!File.Exists(path) && !Directory.Exists(path))
         {
-            throw new BusinessException($"„{node.Name}“ gibt es nicht mehr (oder die Quelle ist gerade nicht erreichbar).");
+            throw new BusinessException(F("„{0}“ gibt es nicht mehr (oder die Quelle ist gerade nicht erreichbar).", "“{0}” no longer exists (or the source cannot be reached right now).", node.Name));
         }
 
         return path;

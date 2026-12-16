@@ -9,7 +9,7 @@ storage analyzer: an **interactive map** (squarified treemap) of what fills a dr
 open, show in Explorer/Finder and delete right there (local: trash; share: for good). **Sources** and **analyses** are kept; every
 new analysis is compared with an earlier one (what grew, shrank, came, went). **MatCloud** (the cloud of all Thix apps, sibling
 repository `../MatCloud`, app id `space`, the **general sync**, no module of its own) keeps sources and analyses the same on every
-device. UI language German; code, comments and identifiers English.
+device. UI in **German and English** (MatDesign docs/LANGUAGES.md): the system decides, the setting Sprache/Language (Allgemein) overrides it at the next start; code, comments and identifiers English.
 
 Stack: **.NET 10**, C#. Desktop: **Avalonia 11.3** with **MatDesktop** (the desktop toolkit of MatDesign: Fluent in the colours of
 the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite). The cloud speaks the copied contract of MatCloud
@@ -27,7 +27,7 @@ autostart, tray, self test, snapshots, CI) comes from ThixClip.
   keeps screenshots). Tests never touch real sources, the Keychain, the registry or LaunchAgents, and the system never opens,
   shows or trashes a file (`FileSystemActions.ForTests`, `TestData`); a test's main window only hides where closing it would end
   ThixSpace (`TestWindows.HiddenOnExit`).
-- **Snapshots:** `dotnet run --project src/ThixSpace -- --snapshot docs/images` draws every window headless (light, dark, 1x, natural
+- **Snapshots:** `dotnet run --project src/ThixSpace -- --snapshot docs/images [--language en]` draws every window headless (light, dark, 1x, natural
   size) from `SampleSpace` (Anna's C: three times, a NAS share, a MacBook of another device) with pinned clock 12.11.2026 14:32,
   version 1.0.0, computer ANNA-PC: `setup-*`, `main-{map,map-changes,sources,source,analyses,settings,cloud,cloud-code,about,folded}`,
   `toast`, `tray-icon-{windows,macos}[-scanning]`. MatLauncher's store shows `main-map`, `main-sources`, `main-analyses` from here.
@@ -36,7 +36,8 @@ autostart, tray, self test, snapshots, CI) comes from ThixClip.
   comparison, treemap, token store, COM shortcut, every window. CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixSpace.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again
   with `node ../MatCloud/tools/contract-copy.js src/ThixSpace.Core`; `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds it.
-- **MatDesktop** (`src/ThixSpace/MatDesktop/`) is a COPY from MatDesign (0.5.1): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
+- **MatDesktop** (`src/ThixSpace/MatDesktop/`) is a COPY from MatDesign (0.6.1): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
+- **Texts: German and English.** Every text a person reads is a pair, German first: `T("Speichern", "Save")` / `F("{0} Quellen", "{0} sources", n)` in `src/ThixSpace` (global static using of `MatDesktop.MatLanguage`; `MatLanguage.T` in a generic class with a type parameter `T`), the same in `src/ThixSpace.Core` (`CoreLanguage`), `{mat:T Speichern, Save}` in AXAML. `App.ApplyLanguage` (in `App.Initialize`, from `AppSettings.Language`; `App.LanguageForTests` first) sets the cultures of the process; `Program.Main` starts with `MatRestart.WaitForPrevious`. Sizes, counts, dates and times follow the culture (`Ui.FormatSize/FormatCount/FormatTime/FormatDateTime`). Data stays as it is: the names of analysed files and folders, the summary node's name in a stored/synced tree (`3 kleinere Elemente`, shown through `ScanNode.DisplayName`), the default source names made once at the first start, the sample data (`SampleSpace`), problem reports and log lines. Never change the German text of a pair without the tests (they read German: `GermanTexts` pins German words and de-DE formats; `THIXSPACE_TEST_SYSTEM_CULTURE=en-US` plays an English CI runner – run the tests once with it before a push); `LanguageTests` opens the map (every tab and colouring), the sources, the source forms, the analyses, every settings tab and About in English and fails for a German word (the sample's names are data). Snapshots: `--language en` draws them in English (German without it); the self test runs in German.
 - **The menu of the program on macOS** (MatDesktop's `MatAppMenu`: `UseMatAppMenu()` in `Program.BuildAvaloniaApp`, `MatAppMenu.Install` in
   `App.Initialize`): "Über ThixSpace" opens the About page, "Einstellungen …" (⌘,) the settings, both in the main window; "ThixSpace beenden"
   (⌘Q) ends as "Beenden" of the menu bar does (`ShutdownRequested` → `ExitApplication`). No `.With(new MacOSPlatformOptions …)` after `UseMatAppMenu()`.
@@ -98,7 +99,7 @@ src/ThixSpace          (Avalonia app)
                        MenuRequested / HoverChanged), NodeList (virtualised list of nodes in columns, tree mode), DataColors (brushes of the
                        data palette), ActionBar, IconLabel, InfoBar, FormErrors
   Tray/ Setup/ Dialogs/  TrayIcon (analyse a source, cancel, sync), ThixSpaceSetup, ConfirmDialog, ProblemReportDialog
-tests/ThixSpace.Tests  SpaceTests, SyncTests, UiTests, PlatformTests; FakeCloud = MatCloud's general sync in memory
+tests/ThixSpace.Tests  SpaceTests, SyncTests, UiTests, PlatformTests, LanguageTests (+ GermanTexts); FakeCloud = MatCloud's general sync in memory
 ```
 
 ## Conventions

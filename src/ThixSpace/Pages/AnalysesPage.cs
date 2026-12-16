@@ -19,9 +19,9 @@ namespace ThixSpace.Pages;
 /// </summary>
 public sealed class AnalysesPage : UserControl
 {
-    private readonly TextBox _search = new() { Width = 240, Watermark = "Analysen suchen" };
+    private readonly TextBox _search = new() { Width = 240, Watermark = T("Analysen suchen", "Search analyses") };
     private readonly ComboBox _sourceFilter = new() { MinWidth = 220 };
-    private readonly ComboBox _sort = new() { MinWidth = 200, ItemsSource = new[] { "Neueste zuerst", "Älteste zuerst", "Größte zuerst", "Größte Veränderung zuerst" }, SelectedIndex = 0 };
+    private readonly ComboBox _sort = new() { MinWidth = 200, ItemsSource = new[] { T("Neueste zuerst", "Newest first"), T("Älteste zuerst", "Oldest first"), T("Größte zuerst", "Largest first"), T("Größte Veränderung zuerst", "Largest change first") }, SelectedIndex = 0 };
     private readonly ListBox _list = new();
     private readonly TextBlock _count = new();
     private readonly InfoBar _message = new();
@@ -35,9 +35,9 @@ public sealed class AnalysesPage : UserControl
     {
         this.Use(BackgroundProperty, "Mat.Surface");
         _search.Theme = Ui.Theme("MatSearchBox");
-        AutomationProperties.SetName(_search, "Analysen suchen");
-        AutomationProperties.SetName(_sourceFilter, "Quelle");
-        AutomationProperties.SetName(_sort, "Sortierung");
+        AutomationProperties.SetName(_search, T("Analysen suchen", "Search analyses"));
+        AutomationProperties.SetName(_sourceFilter, T("Quelle", "Source"));
+        AutomationProperties.SetName(_sort, T("Sortierung", "Sort order"));
         _search.TextChanged += (_, _) => Refresh();
         _sourceFilter.SelectionChanged += (_, _) =>
         {
@@ -58,16 +58,16 @@ public sealed class AnalysesPage : UserControl
         _list.Theme = Ui.Theme("MatList");
         _list.ItemContainerTheme = Ui.Theme("MatCardRow");
         _list.ItemTemplate = new FuncDataTemplate<Analysis>((analysis, _) => analysis is null ? new Panel() : AnalysisRow(analysis), supportsRecycling: false);
-        AutomationProperties.SetName(_list, "Analysen");
+        AutomationProperties.SetName(_list, T("Analysen", "Analyses"));
         _list.SelectionChanged += (_, _) => UpdateActions();
         _list.DoubleTapped += (_, _) => ShowSelected(compare: false);
 
-        _showButton.Content = new IconLabel { Icon = "grid", Text = "Auf der Karte zeigen" };
+        _showButton.Content = new IconLabel { Icon = "grid", Text = T("Auf der Karte zeigen", "Show on the map") };
         _showButton.Themed("MatButton.Primary");
         _showButton.Click += (_, _) => ShowSelected(compare: false);
-        _compareButton.Content = new IconLabel { Icon = "layers", Text = "Mit vorheriger vergleichen" };
+        _compareButton.Content = new IconLabel { Icon = "layers", Text = T("Mit vorheriger vergleichen", "Compare with previous") };
         _compareButton.Click += (_, _) => ShowSelected(compare: true);
-        _deleteButton.Content = new IconLabel { Icon = "trash", Text = "Löschen" };
+        _deleteButton.Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") };
         _deleteButton.Themed("MatButton.Danger");
         ActionBar.SetSeparated(_deleteButton, true);
         _deleteButton.Click += async (_, _) => await DeleteSelectedAsync();
@@ -81,8 +81,8 @@ public sealed class AnalysesPage : UserControl
         bottom.Children.Add(_count);
 
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,*,Auto"), Margin = new Thickness(28, 22, 28, 20) };
-        page.Children.Add(new TextBlock { Text = "Analysen", Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
-        var intro = new TextBlock { Text = "Jede Analyse bleibt gespeichert – so siehst du, wie eine Quelle wächst. Wie viele je Quelle bleiben, stellst du in den Einstellungen ein.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) }.Themed("MatText.Muted");
+        page.Children.Add(new TextBlock { Text = T("Analysen", "Analyses"), Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
+        var intro = new TextBlock { Text = T("Jede Analyse bleibt gespeichert – so siehst du, wie eine Quelle wächst. Wie viele je Quelle bleiben, stellst du in den Einstellungen ein.", "Every analysis is kept – so you see how a source grows. How many are kept per source is set in Settings."), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) }.Themed("MatText.Muted");
         Grid.SetRow(intro, 1);
         page.Children.Add(intro);
         Grid.SetRow(toolbar, 2);
@@ -116,15 +116,16 @@ public sealed class AnalysesPage : UserControl
         var source = SourceService.Get(analysis.SourceId);
         var icon = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(10), Child = new MatIcon { Icon = "bar-chart", Size = 20, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }.Use(MatIcon.ForegroundProperty, "Mat.AccentText") };
         icon.Use(Border.BackgroundProperty, "Mat.AccentSoft");
-        var details = $"{Ui.FormatCount(analysis.FileCount)} Dateien · {Ui.FormatCount(analysis.FolderCount)} Ordner · {Ui.FormatDuration(analysis.Duration)}";
+        var details = F("{0} Dateien · {1} Ordner · {2}", (analysis.FileCount == 1 ? "{0} file" : "{0} files") + (analysis.FolderCount == 1 ? " · {1} folder · {2}" : " · {1} folders · {2}"),
+            Ui.FormatCount(analysis.FileCount), Ui.FormatCount(analysis.FolderCount), Ui.FormatDuration(analysis.Duration));
         if (analysis.DeviceName.Length > 0)
         {
-            details += $" · auf {analysis.DeviceName}";
+            details += F(" · auf {0}", " · on {0}", analysis.DeviceName);
         }
 
         if (analysis.SkippedCount > 0)
         {
-            details += $" · {Ui.FormatCount(analysis.SkippedCount)} Ordner ohne Zugriff";
+            details += F(" · {0} Ordner ohne Zugriff", analysis.SkippedCount == 1 ? " · {0} folder without access" : " · {0} folders without access", Ui.FormatCount(analysis.SkippedCount));
         }
 
         var text = new StackPanel
@@ -149,11 +150,11 @@ public sealed class AnalysesPage : UserControl
                 change.Children.Add(new MatIcon { Icon = delta > 0 ? "arrow-up" : "arrow-down", Size = 12, VerticalAlignment = VerticalAlignment.Center }.Use(MatIcon.ForegroundProperty, "Mat.TextMuted"));
             }
 
-            change.Children.Add(new TextBlock { Text = $"{Ui.FormatDelta(delta)} seit {Ui.FormatDateTime(previous.StartedAt)}", FontSize = MatTokens.Type.FsXs }.Themed("MatText.Muted"));
+            change.Children.Add(new TextBlock { Text = F("{0} seit {1}", "{0} since {1}", Ui.FormatDelta(delta), Ui.FormatDateTime(previous.StartedAt)), FontSize = MatTokens.Type.FsXs }.Themed("MatText.Muted"));
         }
         else
         {
-            change.Children.Add(new TextBlock { Text = "erste Analyse", FontSize = MatTokens.Type.FsXs }.Themed("MatText.Muted"));
+            change.Children.Add(new TextBlock { Text = T("erste Analyse", "first analysis"), FontSize = MatTokens.Type.FsXs }.Themed("MatText.Muted"));
         }
 
         size.Children.Add(change);
@@ -173,7 +174,7 @@ public sealed class AnalysesPage : UserControl
         _isFilling = true;
         try
         {
-            _sourceFilter.ItemsSource = new[] { "Alle Quellen" }.Concat(_sources.Select(source => source.Name)).ToList();
+            _sourceFilter.ItemsSource = new[] { T("Alle Quellen", "All sources") }.Concat(_sources.Select(source => source.Name)).ToList();
             var index = wanted is { } id ? _sources.ToList().FindIndex(source => source.Id == id) + 1 : 0;
             _sourceFilter.SelectedIndex = Math.Max(0, index);
         }
@@ -205,7 +206,7 @@ public sealed class AnalysesPage : UserControl
         _list.ItemsSource = list;
         _list.SelectedItem = list.FirstOrDefault(analysis => analysis.Id == selected) ?? list.FirstOrDefault();
         var all = AnalysisService.List().Count;
-        _count.Text = list.Count == all ? $"{all} {(all == 1 ? "Analyse" : "Analysen")}" : $"{list.Count} von {all} Analysen";
+        _count.Text = list.Count == all ? (all == 1 ? T("1 Analyse", "1 analysis") : F("{0} Analysen", "{0} analyses", all)) : F("{0} von {1} Analysen", "{0} of {1} analyses", list.Count, all);
         UpdateActions();
     }
 
@@ -233,9 +234,9 @@ public sealed class AnalysesPage : UserControl
             return;
         }
 
-        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), "Analyse löschen?",
-                $"Die Analyse von „{analysis.SourceName}“ vom {Ui.FormatDateTime(analysis.StartedAt)} wird gelöscht – mit der Cloud auf all deinen Computern. Auf dem Laufwerk wird nichts gelöscht.",
-                "Löschen", isDestructive: true))
+        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), T("Analyse löschen?", "Delete analysis?"),
+                F("Die Analyse von „{0}“ vom {1} wird gelöscht – mit der Cloud auf all deinen Computern. Auf dem Laufwerk wird nichts gelöscht.", "The analysis of “{0}” from {1} will be deleted – with the cloud on all your computers. Nothing is deleted on the drive.", analysis.SourceName, Ui.FormatDateTime(analysis.StartedAt)),
+                T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }
@@ -243,7 +244,7 @@ public sealed class AnalysesPage : UserControl
         try
         {
             AnalysisService.Delete(analysis.Id);
-            _message.Show("Die Analyse wurde gelöscht.", InfoSeverity.Success);
+            _message.Show(T("Die Analyse wurde gelöscht.", "The analysis was deleted."), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {

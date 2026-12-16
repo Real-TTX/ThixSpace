@@ -47,7 +47,7 @@ internal sealed class TrayIcon : IDisposable
 
     /// <summary>The state of the tray: ready, or analysing (a state of ThixSpace's own, TRAY-02) with the source in words.</summary>
     public static MatState State => ScanService.Current is { } job
-        ? MatState.Custom($"Analysiert {job.Source.Name} …", "--mat-accent", MatStateMark.Dot)
+        ? MatState.Custom(F("Analysiert {0} …", "Analyzing {0} …", job.Source.Name), "--mat-accent", MatStateMark.Dot)
         : MatState.Running;
 
     /// <summary>The mark the tray icons are drawn from: the logo on Windows, the template image (black on transparent) on macOS.</summary>
@@ -104,21 +104,21 @@ internal sealed class TrayIcon : IDisposable
     {
         var settings = SettingsService.Get();
         _menu.State = State;
-        _menu.TooltipText = ScanService.Current is { } job ? $"Analysiert {job.Source.Name} …" : "Speicher analysieren";
+        _menu.TooltipText = ScanService.Current is { } job ? F("Analysiert {0} …", "Analyzing {0} …", job.Source.Name) : T("Speicher analysieren", "Analyze disk usage");
         _menu.InstallUpdate = _updateAvailable ? () => _app.ShowMainWindow(window => window.ShowSettings(Pages.SettingsPage.UpdatesTab)) : null;
         _menu.ClearOwn();
 
         if (ScanService.Current is { } running)
         {
-            _menu.AddOwn("Analyse abbrechen", running.Cancel);
+            _menu.AddOwn(T("Analyse abbrechen", "Cancel analysis"), running.Cancel);
         }
         else
         {
             var sources = SourceService.List().Where(SourceService.CanScanHere).Take(SourcesInMenu).ToList();
-            _menu.AddOwn("Analysieren", null);
+            _menu.AddOwn(T("Analysieren", "Analyze"), null);
             if (sources.Count == 0)
             {
-                _menu.AddOwn("Noch keine Quelle", null);
+                _menu.AddOwn(T("Noch keine Quelle", "No source yet"), null);
             }
 
             foreach (var source in sources)
@@ -131,7 +131,7 @@ internal sealed class TrayIcon : IDisposable
         if (settings.Cloud.IsConnected)
         {
             _menu.AddOwnSeparator();
-            _menu.AddOwn("Jetzt synchronisieren", SyncService.Kick);
+            _menu.AddOwn(T("Jetzt synchronisieren", "Sync now"), SyncService.Kick);
         }
     }
 

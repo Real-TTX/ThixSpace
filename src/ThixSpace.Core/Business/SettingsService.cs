@@ -68,17 +68,17 @@ public static class SettingsService
     {
         if (!AppSettings.KeepAnalysesChoices.Contains(settings.KeepAnalyses))
         {
-            throw new BusinessException("Diese Anzahl gibt es nicht.", nameof(AppSettings.KeepAnalyses));
+            throw new BusinessException(T("Diese Anzahl gibt es nicht.", "This number is not available."), nameof(AppSettings.KeepAnalyses));
         }
 
         if (!Enum.IsDefined(settings.AutoScan))
         {
-            throw new BusinessException("Diesen Abstand gibt es nicht.", nameof(AppSettings.AutoScan));
+            throw new BusinessException(T("Diesen Abstand gibt es nicht.", "This interval is not available."), nameof(AppSettings.AutoScan));
         }
 
         if (!Enum.IsDefined(settings.Theme) || !Enum.IsDefined(settings.MapColoring))
         {
-            throw new BusinessException("Diese Auswahl gibt es nicht.");
+            throw new BusinessException(T("Diese Auswahl gibt es nicht.", "This choice is not available."));
         }
     }
 }

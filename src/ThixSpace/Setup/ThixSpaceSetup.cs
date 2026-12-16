@@ -47,7 +47,7 @@ internal static class ThixSpaceSetup
                                                   or System.Runtime.InteropServices.COMException or System.Security.SecurityException)
             {
                 Log.Error(isUninstall ? "Uninstall failed" : "Setup failed", exception);
-                throw new InvalidOperationException($"{exception.Message}\n\nDetails stehen im Protokoll ({AppPaths.LogDirectory}).", exception);
+                throw new InvalidOperationException(F("{0}\n\nDetails stehen im Protokoll ({1}).", "{0}\n\nDetails are in the log ({1}).", exception.Message, AppPaths.LogDirectory), exception);
             }
         });
 
@@ -76,35 +76,35 @@ internal static class ThixSpaceSetup
         {
             MatSetupMode.Uninstall =>
             [
-                MatSetupStep.Uninstall("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Quellen und Analysen in der MatCloud bleiben in der Cloud."),
+                MatSetupStep.Uninstall(T("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Quellen und Analysen in der MatCloud bleiben in der Cloud.", "The program, the Start menu entry, the desktop shortcut and the start at sign-in are removed. Sources and analyses in MatCloud stay in the cloud.")),
             ],
             MatSetupMode.Update =>
             [
-                MatSetupStep.Welcome(string.Empty, Note("Ein laufendes ThixSpace wird beendet und danach wieder gestartet. Deine Quellen und Analysen bleiben erhalten.")),
+                MatSetupStep.Welcome(string.Empty, Note(T("Ein laufendes ThixSpace wird beendet und danach wieder gestartet. Deine Quellen und Analysen bleiben erhalten.", "A running ThixSpace is quit and started again afterwards. Your sources and analyses are kept."))),
             ],
             _ =>
             [
                 // SETUP-03: for the user, without administrator rights, and where to. The folder on a line of its own: wrapped
                 // inside a sentence the path breaks after "C:".
                 MatSetupStep.Welcome(
-                    "ThixSpace zeigt auf einer interaktiven Karte, was deine Laufwerke und Netzwerkfreigaben füllt – und was sich seit der letzten Analyse verändert hat.",
-                    Note($"Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach\n{programFolder}")),
+                    T("ThixSpace zeigt auf einer interaktiven Karte, was deine Laufwerke und Netzwerkfreigaben füllt – und was sich seit der letzten Analyse verändert hat.", "ThixSpace shows on an interactive map what fills your drives and network shares – and what has changed since the last analysis."),
+                    Note(F("Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach\n{0}", "Installed for your user account – without administrator rights – to\n{0}", programFolder))),
                 MatSetupStep.WithOptions(null, [.. Options()]),
             ],
         };
 
         var finish = isUninstall
             ? MatSetupStep.Finish(UninstalledText(deleteData: false), offersStart: false)
-            : MatSetupStep.Finish($"ThixSpace {AppInfo.Version} ist installiert. Öffne es über das Startmenü.");
+            : MatSetupStep.Finish(F("ThixSpace {0} ist installiert. Öffne es über das Startmenü.", "ThixSpace {0} is installed. Open it from the Start menu.", AppInfo.Version));
         var version = isUninstall ? installedVersion ?? AppInfo.Version : AppInfo.Version;
         var window = new MatSetupWindow(new MatSetup(AppInfo.ProductName, version, AppInfo.Channel, mode, steps, work)
         {
             Logo = Ui.Logo,
             WordMark = WordMark(),
-            InstalledVersion = installedVersion ?? "eine ältere Version",
+            InstalledVersion = installedVersion ?? T("eine ältere Version", "an older version"),
             Finish = finish,
-            DeleteDataText = "Auch meine Quellen und Analysen löschen",
-            DeleteDataDescription = "Die Quellen, Analysen und Einstellungen auf diesem Computer. Ohne Haken bleiben sie für eine spätere Installation erhalten.",
+            DeleteDataText = T("Auch meine Quellen und Analysen löschen", "Also delete my sources and analyses"),
+            DeleteDataDescription = T("Die Quellen, Analysen und Einstellungen auf diesem Computer. Ohne Haken bleiben sie für eine spätere Installation erhalten.", "The sources, analyses and settings on this computer. Without the check mark they are kept for a later installation."),
         });
         return window;
     }
@@ -118,7 +118,7 @@ internal static class ThixSpaceSetup
         var config = InstallerOptions.Config;
         if (config.Autostart is { } autostart)
         {
-            yield return MatSetupOption.Autostart("Mit „Anwendung ins Tray minimieren“ im Infobereich, sonst mit Fenster") with { IsOn = autostart.Default };
+            yield return MatSetupOption.Autostart(T("Mit „Anwendung ins Tray minimieren“ im Infobereich, sonst mit Fenster", "With “Minimize to tray” in the notification area, otherwise with a window")) with { IsOn = autostart.Default };
         }
 
         if (config.MinimizeToTray is { } tray)
@@ -128,12 +128,12 @@ internal static class ThixSpaceSetup
 
         if (config.DesktopShortcut is { } shortcut)
         {
-            yield return MatSetupOption.DesktopShortcut("Ein Startmenü-Eintrag wird immer angelegt") with { IsOn = shortcut.Default };
+            yield return MatSetupOption.DesktopShortcut(T("Ein Startmenü-Eintrag wird immer angelegt", "A Start menu entry is always created")) with { IsOn = shortcut.Default };
         }
 
         if (config.AutomaticUpdates is { } updates)
         {
-            yield return MatSetupOption.AutomaticUpdates("Neue Versionen ohne Rückfrage, ThixSpace startet danach neu") with { IsOn = updates.Default };
+            yield return MatSetupOption.AutomaticUpdates(T("Neue Versionen ohne Rückfrage, ThixSpace startet danach neu", "New versions without asking, then ThixSpace restarts")) with { IsOn = updates.Default };
         }
 
         // ThixSpace opens no files: installer.json offers no file types, so there is no switch for them.
@@ -165,5 +165,5 @@ internal static class ThixSpaceSetup
     }
 
     private static string UninstalledText(bool deleteData) =>
-        deleteData ? "Programm, Quellen und Analysen wurden entfernt." : "Das Programm wurde entfernt. Deine Quellen und Analysen bleiben erhalten.";
+        deleteData ? T("Programm, Quellen und Analysen wurden entfernt.", "The program, sources and analyses were removed.") : T("Das Programm wurde entfernt. Deine Quellen und Analysen bleiben erhalten.", "The program was removed. Your sources and analyses are kept.");
 }

@@ -27,6 +27,34 @@ public sealed class ScanNode
 
     public string Name { get; }
 
+    /// <summary>
+    /// The name a person reads: the name itself, except for a <see cref="NodeKind.Rest"/> node, whose stored and synced name is German data
+    /// ("3 kleinere Elemente", <see cref="Business.TreeTools.Prune"/>) and is said again in the language in force.
+    /// </summary>
+    public string DisplayName
+    {
+        get
+        {
+            if (Kind != NodeKind.Rest)
+            {
+                return Name;
+            }
+
+            var digits = 0;
+            while (digits < Name.Length && char.IsAsciiDigit(Name[digits]))
+            {
+                digits++;
+            }
+
+            if (digits == 0 || !long.TryParse(Name.AsSpan(0, digits), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var items))
+            {
+                return Name;
+            }
+
+            return items == 1 ? T("1 kleineres Element", "1 smaller item") : F("{0} kleinere Elemente", "{0} smaller items", items);
+        }
+    }
+
     public NodeKind Kind { get; }
 
     public ScanNode? Parent { get; internal set; }

@@ -39,7 +39,7 @@ public static class SourceService
 
     /// <summary>"Dieser Computer", "ANNA-PC" or "Netzwerk".</summary>
     public static string PlaceOf(ScanSource source) =>
-        source.IsShare ? "Netzwerk" : CanScanHere(source) ? "Dieser Computer" : source.DeviceName;
+        source.IsShare ? T("Netzwerk", "Network") : CanScanHere(source) ? T("Dieser Computer", "This computer") : source.DeviceName;
 
     public static ScanSource Create(SourceInput input)
     {
@@ -67,11 +67,11 @@ public static class SourceService
     /// <summary>Changes a source. <see cref="SourceInput.Password"/> null keeps the stored password, "" removes it.</summary>
     public static ScanSource Update(Guid id, SourceInput input)
     {
-        var existing = Get(id) ?? throw new BusinessException("Diese Quelle gibt es nicht mehr.");
+        var existing = Get(id) ?? throw new BusinessException(T("Diese Quelle gibt es nicht mehr.", "This source no longer exists."));
         if (existing.Kind == SourceKind.Local && input.Kind == SourceKind.Local && !CanScanHere(existing)
             && !string.Equals(existing.Path, input.Path.Trim(), StringComparison.Ordinal))
         {
-            throw new BusinessException($"Der Pfad einer Quelle von {existing.DeviceName} lässt sich nur dort ändern.", nameof(SourceInput.Path));
+            throw new BusinessException(F("Der Pfad einer Quelle von {0} lässt sich nur dort ändern.", "The path of a source of {0} can only be changed there.", existing.DeviceName), nameof(SourceInput.Path));
         }
 
         var (name, path, userName) = Validate(input, existing);
@@ -102,12 +102,12 @@ public static class SourceService
     {
         if (Get(id) is null)
         {
-            throw new BusinessException("Diese Quelle gibt es nicht mehr.");
+            throw new BusinessException(T("Diese Quelle gibt es nicht mehr.", "This source no longer exists."));
         }
 
         if (ScanService.Current is { } running && running.SourceId == id)
         {
-            throw new BusinessException("Diese Quelle wird gerade analysiert. Bitte warte, bis die Analyse fertig ist, oder brich sie ab.");
+            throw new BusinessException(T("Diese Quelle wird gerade analysiert. Bitte warte, bis die Analyse fertig ist, oder brich sie ab.", "This source is being analyzed right now. Please wait until the analysis is done, or cancel it."));
         }
 
         var connected = SettingsService.Get().Cloud.IsConnected;
@@ -140,7 +140,7 @@ public static class SourceService
             var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             if (!existing.Contains(NormalizePath(home)))
             {
-                suggestions.Add(new SourceInput("Benutzerordner", SourceKind.Local, home));
+                suggestions.Add(new SourceInput(T("Benutzerordner", "Home folder"), SourceKind.Local, home));
             }
 
             return suggestions;
@@ -155,7 +155,7 @@ public static class SourceService
                     continue;
                 }
 
-                var label = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? "Lokaler Datenträger" : drive.VolumeLabel;
+                var label = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? T("Lokaler Datenträger", "Local Disk") : drive.VolumeLabel;
                 suggestions.Add(new SourceInput($"{label} ({drive.Name.TrimEnd('\\')})", SourceKind.Local, drive.RootDirectory.FullName));
             }
             catch (IOException)
@@ -203,21 +203,21 @@ public static class SourceService
         if (!CanScanHere(source))
         {
             throw new BusinessException(source.IsShare
-                ? "Netzwerkfreigaben wurden von einem Administrator deaktiviert (Richtlinie DisableShares)."
-                : $"„{source.Name}“ ist ein Laufwerk von {source.DeviceName} und lässt sich nur dort analysieren.");
+                ? T("Netzwerkfreigaben wurden von einem Administrator deaktiviert (Richtlinie DisableShares).", "Network shares were turned off by an administrator (policy DisableShares).")
+                : F("„{0}“ ist ein Laufwerk von {1} und lässt sich nur dort analysieren.", "“{0}” is a drive of {1} and can only be analyzed there.", source.Name, source.DeviceName));
         }
 
         if (!source.IsShare)
         {
             if (!Directory.Exists(source.Path))
             {
-                throw new BusinessException($"{source.Path} gibt es auf diesem Computer nicht (mehr).");
+                throw new BusinessException(F("{0} gibt es auf diesem Computer nicht (mehr).", "{0} does not exist on this computer (anymore).", source.Path));
             }
 
             return source.Path;
         }
 
-        var address = NetworkShares.Parse(source.Path) ?? throw new BusinessException("Die Adresse der Freigabe ist ungültig.");
+        var address = NetworkShares.Parse(source.Path) ?? throw new BusinessException(T("Die Adresse der Freigabe ist ungültig.", "The share address is invalid."));
         var password = source.HasPassword ? TokenStore.Read(PasswordKey(source.Id), SpaceStore.ReadProtectedPassword(source.Id)) : null;
         return await NetworkShares.ConnectAsync(address, source.UserName, password, source.Id, cancellationToken);
     }
@@ -290,22 +290,22 @@ public static class SourceService
         var name = input.Name.Trim();
         if (name.Length == 0)
         {
-            throw new BusinessException("Bitte einen Namen angeben.", nameof(SourceInput.Name));
+            throw new BusinessException(T("Bitte einen Namen angeben.", "Please enter a name."), nameof(SourceInput.Name));
         }
 
         if (name.Length > MaxNameLength)
         {
-            throw new BusinessException($"Der Name ist zu lang (höchstens {MaxNameLength} Zeichen).", nameof(SourceInput.Name));
+            throw new BusinessException(F("Der Name ist zu lang (höchstens {0} Zeichen).", "The name is too long (at most {0} characters).", MaxNameLength), nameof(SourceInput.Name));
         }
 
         if (!Enum.IsDefined(input.Kind))
         {
-            throw new BusinessException("Diese Art von Quelle gibt es nicht.", nameof(SourceInput.Kind));
+            throw new BusinessException(T("Diese Art von Quelle gibt es nicht.", "This kind of source does not exist."), nameof(SourceInput.Kind));
         }
 
         if (string.IsNullOrWhiteSpace(input.Path))
         {
-            throw new BusinessException(input.Kind == SourceKind.Smb ? "Bitte die Adresse der Freigabe angeben." : "Bitte einen Ordner oder ein Laufwerk wählen.", nameof(SourceInput.Path));
+            throw new BusinessException(input.Kind == SourceKind.Smb ? T("Bitte die Adresse der Freigabe angeben.", "Please enter the share address.") : T("Bitte einen Ordner oder ein Laufwerk wählen.", "Please choose a folder or a drive."), nameof(SourceInput.Path));
         }
 
         string path;
@@ -314,12 +314,12 @@ public static class SourceService
         {
             AccessPolicy.EnsureSharesAllowed();
             var address = NetworkShares.Parse(input.Path)
-                          ?? throw new BusinessException(@"Das ist keine Freigabe. Beispiele: \\nas\daten oder smb://nas/daten", nameof(SourceInput.Path));
+                          ?? throw new BusinessException(T(@"Das ist keine Freigabe. Beispiele: \\nas\daten oder smb://nas/daten", @"That is not a share. Examples: \\nas\data or smb://nas/data"), nameof(SourceInput.Path));
             path = OperatingSystem.IsWindows() ? address.Unc : address.Url;
             userName = input.UserName.Trim();
             if (userName.Length == 0 && !string.IsNullOrEmpty(input.Password))
             {
-                throw new BusinessException("Zum Passwort gehört ein Benutzername.", nameof(SourceInput.UserName));
+                throw new BusinessException(T("Zum Passwort gehört ein Benutzername.", "A password needs a user name."), nameof(SourceInput.UserName));
             }
         }
         else
@@ -327,14 +327,14 @@ public static class SourceService
             // a share typed as a local folder (checked before the path is made full: on macOS "\\nas\x" is a name in the current folder)
             if (NetworkShares.Parse(input.Path) is not null)
             {
-                throw new BusinessException("Das ist eine Netzwerkfreigabe: bitte die Art „Netzwerkfreigabe (SMB)“ wählen.", nameof(SourceInput.Kind));
+                throw new BusinessException(T("Das ist eine Netzwerkfreigabe: bitte die Art „Netzwerkfreigabe (SMB)“ wählen.", "This is a network share: please choose the kind “Network share (SMB)”."), nameof(SourceInput.Kind));
             }
 
             path = NormalizePath(input.Path);
             var ownLocal = existing is null || existing.Kind != SourceKind.Local || CanScanHere(existing);
             if (ownLocal && !Directory.Exists(path))
             {
-                throw new BusinessException($"{path} gibt es auf diesem Computer nicht.", nameof(SourceInput.Path));
+                throw new BusinessException(F("{0} gibt es auf diesem Computer nicht.", "{0} does not exist on this computer.", path), nameof(SourceInput.Path));
             }
         }
 
@@ -344,7 +344,7 @@ public static class SourceService
             && string.Equals(NormalizeForCompare(source.Path), NormalizeForCompare(path), ScanNode.PathComparison));
         if (duplicate is not null)
         {
-            throw new BusinessException($"Diesen Ort gibt es schon als Quelle „{duplicate.Name}“.", nameof(SourceInput.Path));
+            throw new BusinessException(F("Diesen Ort gibt es schon als Quelle „{0}“.", "This location is already the source “{0}”.", duplicate.Name), nameof(SourceInput.Path));
         }
 
         return (name, path, userName);

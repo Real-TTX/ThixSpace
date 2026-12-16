@@ -110,7 +110,7 @@ public static class AnalysisService
     {
         if (earlier.SourceId != analysis.SourceId)
         {
-            throw new BusinessException("Nur Analysen derselben Quelle lassen sich vergleichen.");
+            throw new BusinessException(T("Nur Analysen derselben Quelle lassen sich vergleichen.", "Only analyses of the same source can be compared."));
         }
 
         return LoadTree(earlier.Id) is { } tree ? new TreeComparison(earlier, tree) : null;
@@ -121,7 +121,7 @@ public static class AnalysisService
     {
         if (Get(id) is null)
         {
-            throw new BusinessException("Diese Analyse gibt es nicht mehr.");
+            throw new BusinessException(T("Diese Analyse gibt es nicht mehr.", "This analysis no longer exists."));
         }
 
         DeleteSilently(id, SettingsService.Get().Cloud.IsConnected);

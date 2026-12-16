@@ -50,7 +50,7 @@ public static class ScanService
     /// </summary>
     public static async Task<Analysis?> ScanAsync(Guid sourceId, bool isAutomatic = false, Action<ScanJob>? onStarted = null)
     {
-        var source = SourceService.Get(sourceId) ?? throw new BusinessException("Diese Quelle gibt es nicht mehr.");
+        var source = SourceService.Get(sourceId) ?? throw new BusinessException(T("Diese Quelle gibt es nicht mehr.", "This source no longer exists."));
         if (!SourceService.CanScanHere(source))
         {
             await SourceService.ResolvePathAsync(source, CancellationToken.None); // throws with the reason
@@ -64,7 +64,7 @@ public static class ScanService
             }
             else
             {
-                throw new BusinessException($"Gerade wird „{running.Source.Name}“ analysiert. Bitte warte, bis die Analyse fertig ist.");
+                throw new BusinessException(F("Gerade wird „{0}“ analysiert. Bitte warte, bis die Analyse fertig ist.", "“{0}” is being analyzed right now. Please wait until the analysis is done.", running.Source.Name));
             }
         }
 
@@ -120,7 +120,7 @@ public static class ScanService
         {
             Log.Warning($"Scan failed: {exception.Message}");
             Finished?.Invoke(null, (job, null, exception.Message));
-            throw new BusinessException($"Die Analyse ist fehlgeschlagen: {exception.Message}");
+            throw new BusinessException(F("Die Analyse ist fehlgeschlagen: {0}", "The analysis failed: {0}", exception.Message));
         }
         finally
         {

@@ -75,25 +75,25 @@ public static class InstallService
     {
         var isUpdate = IsInstalled;
         var wanted = (choices ?? new InstallChoices()).Over(isUpdate ? InstallerOptions.Current() : InstallerOptions.Defaults);
-        log(isUpdate ? $"Aktualisiere ThixSpace in {ProgramFolder}" : $"Installiere ThixSpace nach {ProgramFolder}");
+        log(isUpdate ? F("Aktualisiere ThixSpace in {0}", "Updating ThixSpace in {0}", ProgramFolder) : F("Installiere ThixSpace nach {0}", "Installing ThixSpace to {0}", ProgramFolder));
         StopRunningInstances(log);
 
         Directory.CreateDirectory(ProgramFolder);
         if (!IsInstalledExecutable(sourceExecutable))
         {
             CopyWithRetry(sourceExecutable, InstalledExecutable);
-            log("Programmdatei kopiert");
+            log(T("Programmdatei kopiert", "Program file copied"));
         }
 
-        CreateShortcut(StartMenuShortcut, "Speicheranalyse");
-        log("Startmenü-Eintrag angelegt");
+        CreateShortcut(StartMenuShortcut, T("Speicheranalyse", "Disk usage analysis"));
+        log(T("Startmenü-Eintrag angelegt", "Start menu entry created"));
 
         // also an update writes them again: the autostart points at the installed file
         InstallerOptions.Apply(wanted, InstalledExecutable, log);
 
         WriteUninstallEntry();
-        log("Eintrag unter „Installierte Apps“ geschrieben");
-        log(isUpdate ? "Update abgeschlossen" : "Installation abgeschlossen");
+        log(T("Eintrag unter „Installierte Apps“ geschrieben", "Entry under “Installed apps” written"));
+        log(isUpdate ? T("Update abgeschlossen", "Update complete") : T("Installation abgeschlossen", "Installation complete"));
     }
 
     /// <summary>
@@ -103,33 +103,33 @@ public static class InstallService
     /// </summary>
     public static bool Uninstall(bool deleteUserData, Action<string> log)
     {
-        log("Entferne ThixSpace");
+        log(T("Entferne ThixSpace", "Removing ThixSpace"));
         StopRunningInstances(log);
 
         AutostartService.RemoveEntry();
-        log("Autostart entfernt");
+        log(T("Autostart entfernt", "Start at sign-in removed"));
 
         DeleteFile(StartMenuShortcut);
         DeleteFile(DesktopShortcut);
-        log("Verknüpfungen entfernt");
+        log(T("Verknüpfungen entfernt", "Shortcuts removed"));
         Registry.CurrentUser.DeleteSubKeyTree(UninstallKeyPath, throwOnMissingSubKey: false);
-        log("Eintrag unter „Installierte Apps“ entfernt");
+        log(T("Eintrag unter „Installierte Apps“ entfernt", "Entry under “Installed apps” removed"));
 
         if (deleteUserData)
         {
             DeleteFolder(AppPaths.DataDirectory);
-            log("Quellen, Analysen, Einstellungen und Protokolle gelöscht");
+            log(T("Quellen, Analysen, Einstellungen und Protokolle gelöscht", "Sources, analyses, settings and logs deleted"));
         }
 
         var runsFromProgramFolder = (Environment.ProcessPath ?? "").StartsWith(ProgramFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
         if (runsFromProgramFolder)
         {
-            log("Programmordner wird nach dem Schließen gelöscht");
+            log(T("Programmordner wird nach dem Schließen gelöscht", "The program folder is deleted after closing"));
             return true;
         }
 
         DeleteFolder(ProgramFolder);
-        log("Programmordner gelöscht");
+        log(T("Programmordner gelöscht", "Program folder deleted"));
         return false;
     }
 
@@ -160,7 +160,7 @@ public static class InstallService
             return;
         }
 
-        log("Beende das laufende ThixSpace");
+        log(T("Beende das laufende ThixSpace", "Quitting the running ThixSpace"));
         if (_testLocations is null && EventWaitHandle.TryOpenExisting(ExitSignalName, out var exitSignal))
         {
             exitSignal.Set();
@@ -222,7 +222,7 @@ public static class InstallService
     {
         if (wanted)
         {
-            CreateShortcut(DesktopShortcut, "Speicheranalyse");
+            CreateShortcut(DesktopShortcut, T("Speicheranalyse", "Disk usage analysis"));
         }
         else
         {

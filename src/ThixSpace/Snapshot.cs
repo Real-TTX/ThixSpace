@@ -175,8 +175,8 @@ internal static class Snapshot
 
             run.Progress.Report(new MatSetupReport($"Installiere ThixSpace nach {ProgramFolder}", MatSetupStepState.Done));
             run.Progress.Report(new MatSetupReport("Programmdatei kopiert", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Startmenü-Eintrag angelegt", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Autostart bei der Windows-Anmeldung eingerichtet", MatSetupStepState.Running, 65));
+            run.Progress.Report(new MatSetupReport(T("Startmenü-Eintrag angelegt", "Start menu entry created"), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Autostart bei der Windows-Anmeldung eingerichtet", "Set to start at Windows sign-in"), MatSetupStepState.Running, 65));
             await hold.Task;
         });
         window.Show();
@@ -278,7 +278,7 @@ internal static class Snapshot
 
     private static void RenderToast(string folder, string theme, SnapshotReport report)
     {
-        var toast = MatNotification.Show("Update verfügbar", "ThixSpace 1.0.1 kann installiert werden (Einstellungen › Updates).");
+        var toast = MatNotification.Show(T("Update verfügbar", "Update available"), F("ThixSpace {0} kann installiert werden (Einstellungen › Updates).", "ThixSpace {0} can be installed (Settings › Updates).", "1.0.1"));
         Settle(toast);
         Save(toast, folder, $"toast-{theme}.png", report);
         toast.Close();
@@ -296,7 +296,7 @@ internal static class Snapshot
             foreach (var scanning in new[] { false, true })
             {
                 var name = scanning ? $"tray-icon-{platform}-scanning.png" : $"tray-icon-{platform}.png";
-                var state = scanning ? MatState.Custom("Analysiert System (C:) …", "--mat-accent", MatStateMark.Dot) : MatState.Running;
+                var state = scanning ? MatState.Custom(F("Analysiert {0} …", "Analyzing {0} …", "System (C:)"), "--mat-accent", MatStateMark.Dot) : MatState.Running;
                 using var mark = Tray.TrayIcon.Mark(template);
                 File.WriteAllBytes(Path.Combine(folder, name), MatTrayIcons.Png(mark, state, template));
                 report.Written.Add(name);
