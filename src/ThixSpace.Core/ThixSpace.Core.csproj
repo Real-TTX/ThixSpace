@@ -15,6 +15,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Using Include="ThixSpace.Core.Infrastructure.CoreLanguage" Static="true" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="ThixSpace.Tests" />
     <InternalsVisibleTo Include="ThixSpace" />
   </ItemGroup>

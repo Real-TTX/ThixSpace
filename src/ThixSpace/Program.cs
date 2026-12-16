@@ -14,6 +14,8 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        args = MatDesktop.MatRestart.WaitForPrevious(args);
+
         // First of all: no error ends ThixSpace without a report (and on Windows a message box).
         var isSnapshot = args.Contains(Snapshot.Argument);
         ThixSpace.Core.Infrastructure.ProblemReports.Install(showMessageBox: !args.Contains(SelfTest.Argument) && !isSnapshot);

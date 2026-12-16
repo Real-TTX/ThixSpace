@@ -30,6 +30,7 @@
                   <ComboBoxItem Content="Dunkel" />
                 </ComboBox>
               </mat:MatSettingRow>
+              <mat:MatLanguageRow x:Name="LanguageRow" />
               <mat:MatSettingRow Title="Vor dem Löschen fragen" BorderThickness="0"
                                  Description="Lokal geht Gelöschtes in den Papierkorb, auf einer Netzwerkfreigabe ist es endgültig weg.">
                 <ToggleSwitch x:Name="ConfirmDeleteSwitch" OnContent="" OffContent="" AutomationProperties.Name="Vor dem Löschen fragen" />

@@ -47,6 +47,8 @@ public partial class SettingsPage : UserControl
         TrayRow.Description = TrayBehavior.Description;
         TraySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true }));
         ThemeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) }));
+        LanguageRow.LanguageChanged += (_, language) => Apply(() => SettingsService.Update(settings => settings with { Language = language }));
+        LanguageRow.RestartRequested += (_, _) => App.Instance.Restart();
         ConfirmDeleteSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { ConfirmDelete = ConfirmDeleteSwitch.IsChecked == true }));
         AutoScanChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { AutoScan = (AutoScanInterval)Math.Max(0, AutoScanChoice.SelectedIndex) }));
         NotifySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { NotifyChanges = NotifySwitch.IsChecked == true }));
@@ -92,11 +94,12 @@ public partial class SettingsPage : UserControl
             TraySwitch.IsChecked = settings.MinimizeToTray;
             TraySwitch.IsEnabled = !locked;
             ThemeChoice.SelectedIndex = (int)settings.Theme;
+            LanguageRow.Show(settings.Language);
             ConfirmDeleteSwitch.IsChecked = settings.ConfirmDelete;
             AutoScanChoice.SelectedIndex = (int)settings.AutoScan;
             NotifySwitch.IsChecked = settings.NotifyChanges;
             KeepChoice.SelectedIndex = AppSettings.KeepAnalysesChoices.ToList().IndexOf(settings.KeepAnalyses);
-            foreach (var control in new Control[] { ThemeChoice, ConfirmDeleteSwitch, AutoScanChoice, NotifySwitch, KeepChoice, CheckUpdatesSwitch, AutoInstallSwitch })
+            foreach (var control in new Control[] { ThemeChoice, LanguageRow, ConfirmDeleteSwitch, AutoScanChoice, NotifySwitch, KeepChoice, CheckUpdatesSwitch, AutoInstallSwitch })
             {
                 control.IsEnabled = !locked;
             }
