@@ -112,6 +112,7 @@ public partial class App : Application
     private void Start(string[] args)
     {
         Dispatcher.UIThread.UnhandledException += OnUnhandledException;
+        ReleaseAtExitOf(_desktop!);
         UiWatchdog.Start();
         Log.Info($"ThixSpace {AppInfo.Version} starting on {UpdateService.PlatformKey} ({string.Join(' ', args)})");
 
@@ -125,22 +126,6 @@ public partial class App : Application
         // "Anwendung ins Tray minimieren": the icon only while it is on (Einstellungen › Allgemein changes it at once)
         TrayBehavior.ApplyTrayIcon();
         SettingsService.Changed += (_, _) => Ui.Post(TrayBehavior.ApplyTrayIcon);
-
-        // "ThixSpace beenden" (⌘Q) in the menu of macOS asks the lifetime to shut down, which the main window would only hide:
-        // end as "Beenden" of the tray / menu bar does.
-        if (_desktop is not null)
-        {
-            _desktop.ShutdownRequested += (_, request) =>
-            {
-                if (_isExiting)
-                {
-                    return;
-                }
-
-                request.Cancel = true;
-                Ui.Post(ExitApplication);
-            };
-        }
 
         SyncService.Start();
         AutoScanService.Start();
@@ -173,7 +158,7 @@ public partial class App : Application
         UpdateCoordinator.Checked += (_, result) =>
         {
             _trayIcon?.SetUpdateAvailable(result.IsUpdateAvailable);
-            if (result is { IsUpdateAvailable: true, Manifest: { } manifest } && !SettingsService.Get().InstallUpdatesAutomatically)
+            if (result is { IsUpdateAvailable: true, Manifest: { } manifest } && (!SettingsService.Get().InstallUpdatesAutomatically || !UpdateService.MayInstallAutomatically(manifest)))
             {
                 _trayIcon?.ShowNotification(T("Update verfügbar", "Update available"), F("ThixSpace {0} kann installiert werden (Einstellungen › Updates).", "ThixSpace {0} can be installed (Settings › Updates).", manifest.Version));
             }
@@ -267,6 +252,20 @@ public partial class App : Application
             return;
         }
 
+        Release();
+        _desktop?.Shutdown(0);
+    }
+
+    /// <summary>Logging off, a restart of the computer and "Beenden" in the Dock end ThixSpace without <see cref="ExitApplication"/>: what it holds goes there too.</summary>
+    internal void ReleaseAtExitOf(IControlledApplicationLifetime lifetime) => lifetime.Exit += (_, _) => Release();
+
+    private void Release()
+    {
+        if (_isExiting)
+        {
+            return;
+        }
+
         _isExiting = true;
         UiWatchdog.Stop();
         Log.Info("ThixSpace exiting");
@@ -294,7 +293,6 @@ public partial class App : Application
         Step("database", SpaceStore.Close);
         _instance?.Dispose();
         Log.Info($"ThixSpace ended after {watch.ElapsedMilliseconds} ms");
-        _desktop?.Shutdown(0);
     }
 
     /// <summary>
