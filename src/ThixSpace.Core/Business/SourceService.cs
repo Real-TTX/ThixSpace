@@ -155,7 +155,7 @@ public static class SourceService
                     continue;
                 }
 
-                var label = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? T("Lokaler Datenträger", "Local Disk") : drive.VolumeLabel;
+                var label = string.IsNullOrWhiteSpace(drive.VolumeLabel) || drive.VolumeLabel == drive.Name ? T("Lokaler Datenträger", "Local Disk") : drive.VolumeLabel;
                 suggestions.Add(new SourceInput($"{label} ({drive.Name.TrimEnd('\\')})", SourceKind.Local, drive.RootDirectory.FullName));
             }
             catch (IOException)
