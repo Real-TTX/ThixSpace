@@ -239,7 +239,7 @@ public sealed class MapPage : UserControl
 
         // the actions: positive to negative, "Löschen" apart
         _openButton.Content = new IconLabel { Icon = "external", Text = T("Öffnen", "Open") };
-        _revealButton.Content = new IconLabel { Icon = "folder-open", Text = OperatingSystem.IsMacOS() ? T("Im Finder zeigen", "Show in Finder") : T("Im Explorer zeigen", "Show in Explorer") };
+        _revealButton.Content = new IconLabel { Icon = "folder-open", Text = OperatingSystem.IsMacOS() ? T("Im Finder zeigen", "Show in Finder") : OperatingSystem.IsLinux() ? T("Im Dateimanager zeigen", "Show in the file manager") : T("Im Explorer zeigen", "Show in Explorer") };
         _copyButton.Content = new IconLabel { Icon = "copy", Text = T("Pfad kopieren", "Copy path") };
         _zoomButton.Content = new IconLabel { Icon = "zoom-in", Text = T("Hineinzoomen", "Zoom in") };
         _deleteButton.Content = new IconLabel { Icon = "trash", Text = T("Löschen …", "Delete …") };
@@ -1237,7 +1237,7 @@ public sealed class MapPage : UserControl
         var items = new List<MenuItem>
         {
             MenuEntry(T("Öffnen", "Open"), "external", real, () => RunOnSelected(FileActionService.Open)),
-            MenuEntry(OperatingSystem.IsMacOS() ? T("Im Finder zeigen", "Show in Finder") : T("Im Explorer zeigen", "Show in Explorer"), "folder-open", real, () => RunOnSelected(FileActionService.Reveal)),
+            MenuEntry(OperatingSystem.IsMacOS() ? T("Im Finder zeigen", "Show in Finder") : OperatingSystem.IsLinux() ? T("Im Dateimanager zeigen", "Show in the file manager") : T("Im Explorer zeigen", "Show in Explorer"), "folder-open", real, () => RunOnSelected(FileActionService.Reveal)),
             MenuEntry(T("Pfad kopieren", "Copy path"), "copy", real, () => _ = Ui.CopyTextAsync(this, node.FullPath)),
             MenuEntry(T("Hineinzoomen", "Zoom in"), "zoom-in", node.IsFolder || node.Parent is not null, () => ZoomTo(node.IsFolder ? node : node.Parent)),
         };
