@@ -2,7 +2,7 @@
 
 # ThixSpace
 
-**Speicheranalyse für Windows und macOS** – eine interaktive Karte zeigt, was deine Laufwerke und Netzwerkfreigaben füllt,
+**Speicheranalyse für Windows, macOS und Linux** – eine interaktive Karte zeigt, was deine Laufwerke und Netzwerkfreigaben füllt,
 und jede neue Analyse zeigt, was seit der letzten gewachsen oder geschrumpft ist. Inspiriert von WinDirStat und dem
 Speicheranalysator von Synology, im Look der Mat-Familie.
 
@@ -77,6 +77,8 @@ Downloads, andere Volumes) fragt macOS einmal; mit „Festplattenvollzugriff“ 
 **Cloud** – die Cloud ist **MatCloud**, die gemeinsame Cloud aller Thix-Apps (eigenes Repository `MatCloud`, Docker, Port 4950).
 In ThixSpace unter Einstellungen › Cloud die Adresse eingeben und **„Im Browser anmelden“** wählen (oder mit Benutzername und
 Passwort). Über den MatLauncher installiert, ist ThixSpace gleich angemeldet.
+
+- **Linux** (x64): `ThixSpace-linux-x64.tar.gz` entpacken und `./install.sh` starten – ohne Root-Rechte; `./install.sh --remove` entfernt es wieder.
 
 ## Versionen, Kanäle, Updates
 
