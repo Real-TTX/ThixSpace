@@ -4,7 +4,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 
 ## What ThixSpace is
 
-Disk usage analysis for **Windows and macOS** (desktop app with a window; a tray / menu bar icon with "Anwendung ins Tray minimieren"), like WinDirStat and Synology's
+Disk usage analysis for **Windows, macOS and Linux** (desktop app with a window; a tray / menu bar icon with "Anwendung ins Tray minimieren"), like WinDirStat and Synology's
 storage analyzer: an **interactive map** (squarified treemap) of what fills a drive, a folder or an **SMB share**; files and folders
 open, show in Explorer/Finder and delete right there (local: trash; share: for good). **Sources** and **analyses** are kept; every
 new analysis is compared with an earlier one (what grew, shrank, came, went). **MatCloud** (the cloud of all Thix apps, sibling
@@ -46,6 +46,11 @@ autostart, tray, self test, snapshots, CI) comes from ThixClip.
 - `THIXSPACE_DATA_DIR=<folder>` runs an own instance with its own data. Windows screenshots of the real window need a real screen
   (a disconnected RDP session has 640x480; the map keeps a minimum height of 280 px).
 - `scripts/package-macos.sh` builds `ThixSpace.app` (Dock icon, folder usage descriptions, ad-hoc signature), the update zip and the dmg.
+- **Linux** (x86-64): `scripts/package-linux.sh` builds `ThixSpace-linux-x64.tar.gz` with its `install.sh` (no root,
+  `~/.local/opt/ThixSpace`; the app's own values in `scripts/linux-app.conf`), `scripts/smoke-linux.sh` installs and starts it on an
+  empty desktop in the CI job `linux`. A share of the network is one the file manager has mounted (`LinuxShares`). The three scripts and
+  `LinuxApp.cs`, `LinuxShares.cs` are COPIES from MatLauncher (`tools/linux`; package, places and limits: its docs/LINUX.md): never edit
+  them here, change them there and run `node tools/linux/copy.mjs ../ThixSpace`.
 
 ## Map
 
@@ -130,6 +135,6 @@ tests/ThixSpace.Tests  SpaceTests, SyncTests, UiTests, PlatformTests, LanguageTe
 - Branches: `main` = release, `dev` = nightly. **Commits are authored by Matthias Schmoldt only – no co-author trailers, no other
   names, no "generated with" lines.**
 - `.github/workflows/desktop.yml`: Windows (test, publish win-x64 single file = `ThixSpaceSetup.exe`, self test), macOS (test, publish
-  osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), publish (manifest `thixspace-update.json` with `installer`, rolling releases
+  osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), Linux (test, publish linux-x64, `package-linux.sh` → tar.gz, `smoke-linux.sh`), publish (manifest `thixspace-update.json` with `installer`, rolling releases
   `release-channel` / `nightly-channel`, versioned release `v<version>` on main).
 - MatCloud knows the app id `space` since contract 1.6.0; MatLauncher lists ThixSpace in its catalog (`thixspace`, CloudApp Space).
