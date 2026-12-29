@@ -62,6 +62,12 @@ public static partial class NetworkShares
             return await ConnectMacAsync(address, userName, password, sourceId, cancellationToken);
         }
 
+        if (OperatingSystem.IsLinux())
+        {
+            var (folder, failure) = await LinuxShares.MountAsync(address.Server, address.Share, nfs: false, userName, password, cancellationToken);
+            return folder is not null ? Join(folder, address.SubPath) : throw LinuxError(failure, address.Url);
+        }
+
         throw new BusinessException(T("Netzwerkfreigaben werden auf diesem System nicht unterstützt.", "Network shares are not supported on this system."));
     }
 
@@ -71,6 +77,11 @@ public static partial class NetworkShares
         if (OperatingSystem.IsWindows())
         {
             return address.Unc;
+        }
+
+        if (OperatingSystem.IsLinux())
+        {
+            return LinuxShares.Find(address.Server, address.Share, nfs: false) is { } linux ? Join(linux, address.SubPath) : null;
         }
 
         return OperatingSystem.IsMacOS() && FindMacMount(address) is { } mount ? Join(mount, address.SubPath) : null;
@@ -192,6 +203,14 @@ public static partial class NetworkShares
         await process.WaitForExitAsync(cancellationToken);
         return (process.ExitCode, error);
     }
+
+    [SupportedOSPlatform("linux")]
+    private static Exception LinuxError(LinuxShares.Failure failure, string name) => failure switch
+    {
+        LinuxShares.Failure.SignIn => new BusinessException(T("Benutzername oder Passwort stimmen nicht (oder der Zugriff auf die Freigabe ist nicht erlaubt).", "The user name or password is wrong (or access to the share isn’t allowed)."), "Path"),
+        LinuxShares.Failure.NoGvfs => new BusinessException(T("Dieses Linux kann Freigaben nicht selbst verbinden. Installiere gvfs-backends und gvfs-fuse oder binde die Freigabe im System ein.", "This Linux can’t connect shares by itself. Install gvfs-backends and gvfs-fuse, or mount the share in the system."), "Path"),
+        _ => new BusinessException(F("{0} konnte nicht verbunden werden. Stimmen Server und Freigabe?", "{0} couldn’t be connected. Are the server and share correct?", name), "Path"),
+    };
 
     private static string Join(string folder, string sub) => sub.Length == 0 ? folder : Path.Join(folder, sub);
 
