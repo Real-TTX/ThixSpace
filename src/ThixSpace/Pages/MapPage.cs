@@ -26,7 +26,7 @@ public sealed class MapPage : UserControl
     private const int ChildrenPerFolder = 300;
     private const int FlatRows = 500;
 
-    private readonly ComboBox _sourceChoice = new() { MinWidth = 220, MaxWidth = 320 };
+    private readonly ComboBox _sourceChoice = new() { MinWidth = 220, MaxWidth = 380 };
     private readonly ComboBox _analysisChoice = new() { MinWidth = 210 };
     private readonly ComboBox _compareChoice = new() { MinWidth = 210 };
     private readonly TextBox _search = new() { Width = 250, Watermark = T("Dateien und Ordner suchen", "Search files and folders") };
