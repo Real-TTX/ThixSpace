@@ -218,7 +218,12 @@ public static class SourceService
         }
 
         var address = NetworkShares.Parse(source.Path) ?? throw new BusinessException(T("Die Adresse der Freigabe ist ungültig.", "The share address is invalid."));
-        var password = source.HasPassword ? TokenStore.Read(PasswordKey(source.Id), SpaceStore.ReadProtectedPassword(source.Id)) : null;
+        var password = source.HasPassword ? await Task.Run(() => TokenStore.Read(PasswordKey(source.Id), SpaceStore.ReadProtectedPassword(source.Id)), cancellationToken) : null;
+        if (password is null && source.HasPassword && TokenStore.IsLocked(PasswordKey(source.Id)))
+        {
+            throw new BusinessException(T("Schlüsselbund gesperrt – zum Entsperren die App neu starten", "Keyring locked – restart the app to unlock it"));
+        }
+
         return await NetworkShares.ConnectAsync(address, source.UserName, password, source.Id, cancellationToken);
     }
 
