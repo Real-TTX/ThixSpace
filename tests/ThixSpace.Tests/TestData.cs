@@ -16,6 +16,7 @@ internal sealed class TestData : IDisposable
 {
     public TestData()
     {
+        UiTestApp.BeginTest();
         Folder = Path.Combine(Path.GetTempPath(), "thixspace-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Folder);
         SpaceStore.Close();
@@ -53,6 +54,18 @@ internal sealed class TestData : IDisposable
     }
 
     public void Dispose()
+    {
+        try
+        {
+            UiTestApp.CloseWindows();
+        }
+        finally
+        {
+            Restore();
+        }
+    }
+
+    private void Restore()
     {
         SyncService.Stop();
         SpaceStore.Close();
