@@ -28,6 +28,11 @@ autostart, tray, self test, snapshots, CI) comes from ThixClip.
   keeps screenshots). Tests never touch real sources, the Keychain, the registry or LaunchAgents, and the system never opens,
   shows or trashes a file (`FileSystemActions.ForTests`, `TestData`); a test's main window only hides where closing it would end
   ThixSpace (`TestWindows.HiddenOnExit`).
+- **UI tests** (`[AvaloniaFact]`) run on the UI thread, so the app goes on only when the test lets it: through `Settle`, `WaitUntil` and `RunFor` of
+  `UiLoop` (`using static ThixSpace.Tests.UiLoop;`), never through `Thread.Sleep` or a pump of their own. `Dispatcher.RunJobs` looks at the timers
+  only after a job it ran: in a window at rest no `DispatcherTimer` fired. `TestData` begins and ends every test: it waits until the app of the UI
+  test before is gone, and closes the windows a test left (`UiTestApp`; `UiTestAppTests` holds both). Every step that runs tests has
+  `timeout-minutes` and `--blame-hang-timeout` (`WorkflowTests`): a test that hangs is named and ends the job.
 - **Snapshots:** `dotnet run --project src/ThixSpace -- --snapshot docs/images [--language en]` draws every window headless (light, dark, 1x, natural
   size) from `SampleSpace` (Anna's C: three times, a NAS share, a MacBook of another device) with pinned clock 12.11.2026 14:32,
   version 1.0.0, computer ANNA-PC: `setup-*`, `main-{map,map-changes,sources,source,analyses,settings,cloud,cloud-code,about,folded}`,
